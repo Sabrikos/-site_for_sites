@@ -7522,3 +7522,6 @@ body.home-page .contact-next[hidden] { display: none !important; }
         line-height: 1.5;
     }
 }
+
+@media (min-width: 901px) { body.home-page .contact-alien { width: 250px; left: calc(25% - 125px); bottom: -80px; } }
+@media (min-width: 601px) and (max-width: 900px) { body.home-page .contact-alien { width: 210px; left: 50%; bottom: -67px; transform: translateX(-50%); } }

@@ -717,7 +717,7 @@ function initGallery(root, { reducedMotion = false } = {}) {
           <h3 class="inspection-slide-title" id="inspection-slide-title"></h3>
           <p class="inspection-description"></p>
           <p class="inspection-care"></p>
-          <button class="inspection-cta" type="button">Подобрать уход <span aria-hidden="true">↗</span></button>
+          <button class="inspection-cta" type="button">Подобрать уход <span class="action-arrow" aria-hidden="true">↗</span></button>
         </aside>
       </div>
       <footer class="inspection-footer">
@@ -1087,43 +1087,51 @@ const rows = [...document.querySelectorAll('.service-row')];
 const visual = document.querySelector('.service-visual');
 const serviceImage = document.querySelector('#service-image');
 let serviceAnimation;
+function serviceDescription(row) {
+  return document.getElementById(row.getAttribute('aria-controls'));
+}
 function addInlinePreview(row) {
-  const description = row.querySelector('.service-desc');
+  const description = serviceDescription(row);
   if (description.querySelector('.service-inline-image')) return;
   const preview = document.createElement('img');
   preview.className = 'service-inline-image';
-  preview.src = `assets/images/${serviceImages[row.dataset.service][0]}`;
+  preview.src = 'assets/images/' + serviceImages[row.dataset.service][0];
   preview.alt = '';
-  preview.setAttribute('aria-hidden', 'true');
   preview.loading = 'lazy';
   preview.decoding = 'async';
   preview.width = 600;
   preview.height = 260;
   description.append(preview);
 }
-function activateService(row) {
-  if (row.classList.contains('active')) return;
-  rows.forEach((item) => {
-    const selected = item === row;
-    item.classList.toggle('active', selected);
-    item.setAttribute('aria-expanded', String(selected));
-    item.querySelector('.service-desc').hidden = !selected;
-  });
-  const [filename, alt] = serviceImages[row.dataset.service];
-  serviceImage.src = `assets/images/${filename}`;
+let openService = rows.find((row) => row.getAttribute('aria-expanded') === 'true');
+if (openService) addInlinePreview(openService);
+
+function setServiceExpanded(row, expanded) {
+  row.setAttribute('aria-expanded', String(expanded));
+  serviceDescription(row).hidden = !expanded;
+}
+function toggleService(row) {
+  const next = openService === row ? null : row;
+  if (openService) setServiceExpanded(openService, false);
+  openService = next;
+  if (!next) return;
+
+  addInlinePreview(next);
+  setServiceExpanded(next, true);
+  const [filename, alt] = serviceImages[next.dataset.service];
+  serviceImage.src = 'assets/images/' + filename;
   serviceImage.alt = alt;
-  visual.dataset.mode = row.dataset.service;
-  addInlinePreview(row);
+  visual.dataset.mode = next.dataset.service;
   visual.classList.remove('is-changing');
   cancelAnimationFrame(serviceAnimation);
   serviceAnimation = requestAnimationFrame(() => visual.classList.add('is-changing'));
+
+  const headerBottom = document.getElementById('header').getBoundingClientRect().bottom;
+  if (next.getBoundingClientRect().top < headerBottom) {
+    next.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
 }
-rows.forEach((row) => {
-  row.addEventListener('click', () => activateService(row));
-  row.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse' && !nav.contains(document.activeElement)) activateService(row); });
-  row.addEventListener('focus', () => activateService(row));
-});
-addInlinePreview(document.querySelector('.service-row.active'));
+rows.forEach((row) => row.addEventListener('click', () => toggleService(row)));
 
 if ('IntersectionObserver' in window) {
   document.body.classList.add('js-ready');
