@@ -21,7 +21,12 @@ function appLoadEnv(string $path): void
 
         [$key, $value] = explode('=', $line, 2);
         $key = trim($key);
-        $value = trim($value, " \t\n\r\0\x0B\"'");
+        $value = trim($value);
+        // Remove one matching quote pair, preserving literal secret characters.
+        if (strlen($value) >= 2 && ($value[0] === '"' || $value[0] === "'")
+            && $value[strlen($value) - 1] === $value[0]) {
+            $value = substr($value, 1, -1);
+        }
 
         if ($key !== '' && getenv($key) === false) {
             putenv($key . '=' . $value);
@@ -49,50 +54,14 @@ function appEscape(?string $value): string
 
 function appLog(string $message, array $context = []): void
 {
-    $logDir = __DIR__ . '/storage/logs';
-    if (!is_dir($logDir)) {
-        @mkdir($logDir, 0775, true);
-    }
-
-    $safeContext = [];
-    foreach ($context as $key => $value) {
-        if (preg_match('/password|token|secret|key|csrf|session/i', (string) $key)) {
-            $safeContext[$key] = '[filtered]';
-            continue;
-        }
-        $safeContext[$key] = is_scalar($value) ? $value : '[complex]';
-    }
-
-    $line = '[' . date('Y-m-d H:i:s') . '] ' . $message;
-    if ($safeContext !== []) {
-        $line .= ' ' . json_encode($safeContext, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    }
-
-    @file_put_contents($logDir . '/app.log', $line . PHP_EOL, FILE_APPEND | LOCK_EX);
+    require_once __DIR__ . '/services/DiagnosticLog.php';
+    DiagnosticLog::write(__DIR__ . '/storage/logs', $message, $context);
 }
 
 function appStartSession(): void
 {
-    if (session_status() === PHP_SESSION_ACTIVE) {
-        return;
-    }
-
-    // The local PHP server may not have access to Laragon's shared session files.
-    // Keep its sessions outside the document root, in the current user's temp directory.
-    if (PHP_SAPI === 'cli-server' && ini_get('session.save_handler') === 'files') {
-        $sessionDir = sys_get_temp_dir() . '/vega-sessions-' . substr(hash('sha256', __DIR__), 0, 16);
-        if (!is_dir($sessionDir) && !mkdir($sessionDir, 0700, true) && !is_dir($sessionDir)) {
-            throw new RuntimeException('Unable to create the local session directory.');
-        }
-        session_save_path($sessionDir);
-    }
-
-    session_start([
-        'use_strict_mode' => 1,
-        'cookie_httponly' => true,
-        'cookie_samesite' => 'Lax',
-        'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
-    ]);
+    require_once __DIR__ . '/services/SessionStorage.php';
+    SessionStorage::start(__DIR__);
 }
 
 function appCsrfToken(string $key): string
@@ -328,7 +297,7 @@ function appSendTelegram(string $text, ?string $buttonText = null, ?string $butt
     }
 
     if (!appTelegramSendMessage($supportChatId, $text, $extra)) {
-        appLog('Telegram support notification failed', ['support_chat_id' => $supportChatId]);
+        appLog('Telegram support notification failed');
         return false;
     }
     return true;

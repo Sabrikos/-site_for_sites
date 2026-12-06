@@ -14,7 +14,7 @@ $landingIcon = static function (string $name): string {
 <section class="service-tariffs landing-offer" id="landing" aria-labelledby="landing-offer-title">
     <div class="landing-offer__hero">
         <div class="landing-offer__visual">
-            <img src="assets/images/tariffs/landing-devices-v3.png" width="1536" height="1024" alt="Лендинг на экранах ноутбука и смартфона" decoding="async">
+            <img src="<?= vegaAssetUrl('assets/images/tariffs/landing-devices-v3.png') ?>" width="1536" height="1024" alt="Лендинг на экранах ноутбука и смартфона" decoding="async">
         </div>
         <div class="landing-offer__intro">
             <div class="landing-offer__title-row">

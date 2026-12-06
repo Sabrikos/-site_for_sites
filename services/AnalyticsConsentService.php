@@ -1,15 +1,22 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__.'/DestructionAudit.php';
 
 final class AnalyticsConsentService
 {
-    public const VERSION = '2026-11-05-v3';
-    public const POLICY_VERSION = '2026-11-10-draft-1';
+    public const VERSION = '2026-12-04-v4';
+    public const POLICY_VERSION = '2026-11-20-draft-3';
     public const COUNTER_ID = 114096795;
-    public const CHOICE_MONTHS = 6;
+    public const CHOICE_DAYS = 3;
     public const EVIDENCE_MONTHS = 12;
-    public const TEXT = 'Разрешить Яндекс Метрике собирать статистику посещений? Для анализа работы сайта Яндексу передаются технические сведения о браузере, устройстве, IP-адресе и посещённых страницах. Используются аналитические cookie. Разрешение действует 6 месяцев. Подтверждение согласия хранится 12 месяцев после его отзыва или окончания действия. Запись об отказе хранится 12 месяцев с даты отказа. Выбор можно изменить в любой момент. После отзыва ранее выданного согласия страница перезагрузится.';
+    public const TEXT = 'Разрешить Яндекс Метрике собирать статистику посещений? Для анализа работы сайта Яндексу передаются технические сведения о браузере, устройстве, IP-адресе и посещённых страницах. Используются аналитические cookie. Согласие или отказ сохраняются в браузере на 3 дня с момента выбора. Подтверждение согласия хранится 12 месяцев после его отзыва или окончания действия. Запись об отказе хранится 12 месяцев с даты отказа. Выбор можно изменить через ссылку «Настройки cookie» в подвале сайта. После отзыва ранее выданного согласия страница перезагрузится.';
+
+    public static function choiceExpiry(string $utcDate): string
+    {
+        return (new DateTimeImmutable($utcDate, new DateTimeZone('UTC')))
+            ->modify('+' . self::CHOICE_DAYS . ' days')->format('Y-m-d H:i:s');
+    }
 
     public static function addMonths(string $utcDate, int $months): string
     {
@@ -68,7 +75,7 @@ final class AnalyticsConsentService
             }
             $decision = $choice === 'rejected' && $current['choice'] === 'accepted' ? 'withdrawn' : $choice;
             $now = gmdate('Y-m-d H:i:s');
-            $expires = self::addMonths($now, self::CHOICE_MONTHS);
+            $expires = self::choiceExpiry($now);
             $retention = self::addMonths($choice === 'accepted' ? $expires : $now, self::EVIDENCE_MONTHS);
             $this->pdo->beginTransaction();
             try {
@@ -102,19 +109,16 @@ final class AnalyticsConsentService
         }
     }
 
-    public function eraseExpired(): int
+    public function eraseExpired(?DestructionAudit $audit = null, ?string $runId = null): int
     {
-        // Bounded batches keep the daily maintenance task from holding a large transaction.
-        $total = 0;
-        do {
-            $statement = $this->pdo->prepare(
-                'DELETE FROM analytics_consent_events
-                 WHERE retention_until <= UTC_TIMESTAMP() ORDER BY retention_until, id LIMIT 500'
-            );
-            $statement->execute();
-            $deleted = $statement->rowCount();
-            $total += $deleted;
-        } while ($deleted === 500);
-        return $total;
+        $audit ??= new DestructionAudit($this->pdo);
+        $ownsRun=$runId===null;
+        $runId ??= $audit->start();
+        try{
+            $total=0;
+            do{$deleted=$audit->eraseBatch($runId,'analytics');$total+=$deleted;}while($deleted===500);
+            if($ownsRun)$audit->finish($runId);
+            return $total;
+        }catch(Throwable $error){try{$audit->finish($runId,true);}catch(Throwable){}throw $error;}
     }
 }

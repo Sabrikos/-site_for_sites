@@ -40,7 +40,7 @@ function chatNotifyHumanRequest(int $id): void
             appLog('Website specialist alert delivery failed');
         }
     } catch (Throwable $error) {
-        appLog('Handoff notification failed', ['conversation_id' => $id]);
+        appLog('Handoff notification failed');
     }
 }
 

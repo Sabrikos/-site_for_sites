@@ -5,7 +5,13 @@ declare(strict_types=1);
 require_once __DIR__ . '/bd.php';
 require_once __DIR__ . '/layout.php';
 require_once __DIR__ . '/services/ServiceCatalog.php';
-$browserTariffs = (new ServiceCatalog($pdo))->browserTariffs();
+require_once __DIR__ . '/services/TariffPresentation.php';
+$catalog = new ServiceCatalog($pdo);
+$browserTariffs = $catalog->browserTariffs();
+$checkoutServiceIcons = [];
+foreach ($catalog->tariffs() as $catalogTariff) {
+    $checkoutServiceIcons[(string) $catalogTariff['id']] = tariffIcon($catalogTariff['service_slug']);
+}
 require_once __DIR__ . '/services/OrderService.php';
 require_once __DIR__ . '/services/SupportRelay.php';
 
@@ -23,7 +29,7 @@ $customerName = trim(is_string($_POST['customer_name'] ?? null) ? $_POST['custom
 $customerPhone = trim(is_string($_POST['customer_phone'] ?? null) ? $_POST['customer_phone'] : '');
 $projectComment = trim(is_string($_POST['project_comment'] ?? null) ? $_POST['project_comment'] : '');
 $projectUrgency = is_string($_POST['project_urgency'] ?? null) ? $_POST['project_urgency'] : 'standard';
-$personalDataConsent = is_string($_POST['personal_data_consent'] ?? null) && $_POST['personal_data_consent'] === '1';
+$spacewebConsent = ConsentService::hostingChoice($_POST);
 
 function e(string $value): string
 {
@@ -48,8 +54,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     [$customerErrors, $customer] = OrderService::validateCustomer($customerInput);
     $errors = array_merge($errors, $customerErrors);
 
-    if (!$personalDataConsent) {
-        $errors[] = 'Подтвердите согласие на обработку персональных данных.';
+    if (!$spacewebConsent) {
+        $errors[] = 'Подтвердите согласие на передачу данных SpaceWeb для обработки и хранения.';
     }
 
     $cart = json_decode(
@@ -130,24 +136,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($title) ?></title>
-    <link rel="stylesheet" href="styles.css?v=<?= filemtime(__DIR__ . '/styles.css') ?>">
+    <link rel="stylesheet" href="<?= vegaAssetUrl('styles.css') ?>">
+    <link rel="stylesheet" href="<?= vegaAssetUrl('checkout-mobile.css') ?>">
 
-    <script src="assets/vendor/gsap.min.js?v=3.15.0" defer></script>
-    <script src="assets/vendor/ScrollTrigger.min.js?v=3.15.0" defer></script>
-    <script src="assets/vendor/lenis.min.js?v=1.3.27" defer></script>
-    <script src="assets/vendor/motion.js?v=14.6.0" defer></script>
-    <script src="animation-runtime.js?v=1" defer></script>
+    <script src="<?= vegaAssetUrl('assets/vendor/gsap.min.js') ?>" defer></script>
+    <script src="<?= vegaAssetUrl('assets/vendor/ScrollTrigger.min.js') ?>" defer></script>
+    <script src="<?= vegaAssetUrl('assets/vendor/lenis.min.js') ?>" defer></script>
+    <script src="<?= vegaAssetUrl('assets/vendor/motion.js') ?>" defer></script>
+    <script src="<?= vegaAssetUrl('animation-runtime.js') ?>" defer></script>
 
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png?v=cursor-3">
-    <link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon-16x16.png?v=cursor-3">
-    <link rel="apple-touch-icon" href="assets/images/favicon-512.png?v=cursor-3">
+    <link rel="icon" type="image/png" sizes="32x32" href="<?= vegaAssetUrl('assets/images/favicon-32x32.png') ?>">
+    <link rel="icon" type="image/png" sizes="16x16" href="<?= vegaAssetUrl('assets/images/favicon-16x16.png') ?>">
+    <link rel="apple-touch-icon" href="<?= vegaAssetUrl('assets/images/favicon-512.png') ?>">
 </head>
 
 <body>
 
     <?php renderHeader(); ?>
 
-    <main class="cart-page checkout-page">
+    <main class="cart-page checkout-page checkout-page--application">
+        <a href="cart.php" class="checkout-return"><span aria-hidden="true">←</span>Вернуться в корзину</a>
         <div class="cart-page-title">
             <h1>Оформление заявки</h1>
             <p>Оставьте контакты, и мы свяжемся с вами.</p>
@@ -157,6 +165,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <section class="cart-products">
                 <div class="cart-products-header">
                     <h2>Выбранные услуги</h2>
+                    <span id="checkoutItemsCount" aria-live="polite"></span>
                     <p>Стоимость согласуем после обсуждения задачи.</p>
                 </div>
                 <div id="orderItems"></div>
@@ -181,7 +190,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </section>
 
             <section class="cart-summary contact-form-wrapper">
-                <h2>Обсудим ваш проект</h2>
+                <h2><span class="checkout-title-desktop">Обсудим ваш проект</span><span class="checkout-title-mobile">Как с вами связаться?</span></h2>
 
                 <?php if ($errors !== []): ?>
                     <div class="errors">
@@ -217,7 +226,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
 
-                        <div class="form-group">
+                        <div class="form-group checkout-comment">
                             <label for="project_comment">Комментарий</label>
                             <textarea id="project_comment" name="project_comment" placeholder="Расскажите о задаче и пожеланиях" maxlength="1000"><?= e($projectComment) ?></textarea>
                         </div>
@@ -233,8 +242,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
 
                         <label class="form-consent">
-                            <input type="checkbox" name="personal_data_consent" value="1" required>
-                            <span>Я даю <a href="consent.php" target="_blank">согласие на обработку персональных данных</a>. С <a href="privacy.php" target="_blank">политикой обработки персональных данных</a> ознакомлен.</span>
+                            <input type="checkbox" name="spaceweb_consent" value="1" required>
+                            <span><?= str_replace('согласие', '<a href="consent.php" target="_blank" rel="noopener noreferrer">согласие</a>', e(ConsentService::CHECKBOX_TEXT)) ?> <a href="privacy.php" target="_blank" rel="noopener noreferrer">Политика обработки персональных данных</a>.</span>
                         </label>
 
                         <button type="submit" class="contact-submit">Отправить заявку</button><p class="checkout-free-note">Обсуждение проекта бесплатно</p>
@@ -249,12 +258,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <svg class="cart-vega-pointer" aria-hidden="true"><path class="cart-vega-pointer__curve"/><path class="cart-vega-pointer__head"/></svg>
 
     <script>window.VEGA_TARIFFS = <?= json_encode($browserTariffs, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
-    <script src="assets/js/service-cart.js"></script>
+    <script src="<?= vegaAssetUrl('assets/js/service-cart.js') ?>"></script>
     <script>
         const orderForm = document.getElementById('orderForm');
         let cart = window.VegaCart.read();
         const orderItems = document.getElementById('orderItems');
         const emptyOrder = document.getElementById('emptyOrder');
+        const checkoutItemsCount = document.getElementById('checkoutItemsCount');
+        const checkoutServiceIcons = <?= json_encode($checkoutServiceIcons, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+        const checkoutFallbackIcon = <?= json_encode(tariffIcon('other'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+
+        // Keep the desktop field and its contents, but do not submit it on mobile.
+        if (orderForm) {
+            const comment = document.getElementById('project_comment');
+            const originallyDisabled = comment.disabled;
+            const mobileCheckout = matchMedia('(max-width: 600px)');
+            const syncComment = () => { comment.disabled = originallyDisabled || mobileCheckout.matches; };
+            mobileCheckout.addEventListener('change', syncComment);
+            window.addEventListener('pageshow', syncComment);
+            syncComment();
+        }
 
         function tariffName(item) {
             return item.tariff ?? item.name ?? '';
@@ -282,6 +305,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         orderItems.replaceChildren();
+        checkoutItemsCount.textContent = cart.length + ' шт.';
         emptyOrder.style.display = cart.length ? 'none' : 'block';
         if (cart.length > 0) {
             emptyOrder.style.display = 'none';
@@ -289,6 +313,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             cart.forEach(item => {
                 const row = document.createElement('div');
                 row.className = 'cart-product';
+                const icon = document.createElement('span');
+                icon.className = 'checkout-service-icon';
+                icon.setAttribute('aria-hidden', 'true');
+                const tariffId = String(item.tariff_id ?? item.id);
+                icon.innerHTML = Object.prototype.hasOwnProperty.call(checkoutServiceIcons, tariffId)
+                    ? checkoutServiceIcons[tariffId] : checkoutFallbackIcon;
                 const info = document.createElement('div');
                 info.className = 'cart-product-info';
                 const service = document.createElement('span');
@@ -297,7 +327,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 const name = document.createElement('h3');
                 name.textContent = tariffName(item);
                 info.append(service, name);
-                row.append(info);
+                row.append(icon, info);
                 orderItems.appendChild(row);
             });
         }
@@ -320,8 +350,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         <?php endif; ?>
     </script>
-    <script src="cursor-stars.js?v=canis-major-5"></script>
-    <script src="assets/js/single-submit.js?v=1" defer></script>
+    <script src="<?= vegaAssetUrl('cursor-stars.js') ?>"></script>
+    <script src="<?= vegaAssetUrl('assets/js/single-submit.js') ?>" defer></script>
 </body>
 
 </html>

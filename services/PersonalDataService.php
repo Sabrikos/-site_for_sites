@@ -2,9 +2,33 @@
 
 declare(strict_types=1);
 require_once __DIR__ . '/ConsentService.php';
+require_once __DIR__ . '/DestructionAudit.php';
 
 final class PersonalDataService
 {
+    private const EXPIRED_ORDER = "personal_data_erased_at IS NULL AND (
+        (status IN ('new', 'discussion', 'closed') AND personal_data_expires_at <= UTC_TIMESTAMP())
+        OR (status = 'completed' AND proof_saved_at IS NOT NULL AND obligations_completed_at IS NOT NULL
+            AND DATE_ADD(obligations_completed_at, INTERVAL 3 YEAR) <= UTC_TIMESTAMP()))";
+
+    public static function previewExpired(PDO $pdo): array
+    {
+        // Predict sync() through SELECTs only. No client or audit writes.
+        $preview=(new DestructionAudit($pdo))->previewExpired();
+        $phases=$preview['phases'];
+        return [
+            'orders' => $phases['order_contacts']['candidate_records'],
+            'archive_comments' => $phases['archive_comments']['candidate_records'],
+            'conversations' => $phases['conversations']['candidate_records'],
+            'consent_evidence' => $phases['consents']['candidate_records'],
+            'analytics_consents' => $phases['analytics']['candidate_records'],
+            'telegram_profiles' => (int) $pdo->query('SELECT COUNT(*) FROM telegram_profiles WHERE personal_data_expires_at <= UTC_TIMESTAMP()')->fetchColumn(),
+            'completed_orders_needing_review' => (int) $pdo->query("SELECT COUNT(*) FROM orders WHERE status = 'completed'
+                AND personal_data_erased_at IS NULL AND (proof_saved_at IS NULL OR obligations_completed_at IS NULL)")->fetchColumn(),
+            'audit_preview' => $preview,
+        ];
+    }
+
     public static function withdrawAndErase(PDO $pdo, int $orderId, string $channel): bool
     {
         $pdo->beginTransaction();
@@ -40,32 +64,30 @@ final class PersonalDataService
         }
     }
 
-    public static function eraseExpired(PDO $pdo): array
+    public static function eraseExpired(PDO $pdo, ?DestructionAudit $audit = null, ?string $runId = null): array
     {
-        $pdo->beginTransaction();
+        if($pdo->inTransaction()) throw new LogicException('Audited maintenance cannot nest transactions');
+        $audit ??= new DestructionAudit($pdo);
+        $ownsRun=$runId===null;
+        $runId ??= $audit->start();
         try {
+            $pdo->beginTransaction();
             ConsentService::sync($pdo);
-            $orders = $pdo->prepare(
-                "UPDATE orders
-                 SET customer_name = 'Удалено по истечении срока хранения', phone = '', project_comment = NULL,
-                     personal_data_erased_at = UTC_TIMESTAMP()
-                 WHERE personal_data_erased_at IS NULL
-                   AND status IN ('new', 'discussion', 'closed')
-                   AND personal_data_expires_at IS NOT NULL
-                   AND personal_data_expires_at <= UTC_TIMESTAMP()"
-            );
-            $orders->execute();
-            $consents = $pdo->prepare("DELETE FROM personal_data_consents WHERE purpose_code = 'project_request'
-                AND consent_ended_at IS NOT NULL AND retention_until <= UTC_TIMESTAMP()");
-            $consents->execute();
+            $pdo->commit();
+            $result=[];
+            foreach(['orders'=>'order_contacts','archive_comments'=>'archive_comments','consent_evidence'=>'consents','conversations'=>'conversations'] as $key=>$operation){
+                $result[$key]=0;
+                do{$changed=$audit->eraseBatch($runId,$operation);$result[$key]+=$changed;}while($changed===500);
+                if ($operation === 'order_contacts') {
+                    // End hosting permissions only after the erasure was actually committed.
+                    $pdo->beginTransaction();
+                    ConsentService::syncHosting($pdo);
+                    $pdo->commit();
+                }
+            }
 
-            $conversationIds = array_map('intval', $pdo->query(
-                "SELECT c.id FROM chat_conversations c LEFT JOIN orders o ON o.id = c.linked_order_id
-                 WHERE c.personal_data_expires_at IS NOT NULL AND c.personal_data_expires_at <= UTC_TIMESTAMP()
-                   AND (o.id IS NULL OR o.status IN ('new', 'discussion', 'closed')) FOR UPDATE"
-            )->fetchAll(PDO::FETCH_COLUMN));
-            self::eraseConversations($pdo, $conversationIds);
-
+            // Preserve existing Telegram TTL cleanup, explicitly outside this act.
+            $pdo->beginTransaction();
             $telegramIds = array_map('intval', $pdo->query(
                 'SELECT chat_id FROM telegram_profiles
                  WHERE personal_data_expires_at IS NOT NULL AND personal_data_expires_at <= UTC_TIMESTAMP()'
@@ -80,18 +102,15 @@ final class PersonalDataService
                     ->execute($telegramIds);
             }
 
-            $result = [
-                'orders' => $orders->rowCount(),
-                'conversations' => count($conversationIds),
-                'telegram_profiles' => count($telegramIds),
-                'consent_evidence' => $consents->rowCount(),
-            ];
+            $result['telegram_profiles']=count($telegramIds);
             $pdo->commit();
+            if($ownsRun)$audit->finish($runId);
             return $result;
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
+            try{$audit->finish($runId,true);}catch(Throwable){}
             throw $error;
         }
     }

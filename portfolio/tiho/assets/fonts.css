@@ -3,54 +3,54 @@
   font-style: italic;
   font-weight: 400;
   font-display: swap;
-  src: url(font-0.woff2) format('truetype');
+  src: url(font-0.woff2?v=0b9a8a33cfaa) format('truetype');
 }
 @font-face {
   font-family: 'Cormorant Garamond';
   font-style: italic;
   font-weight: 500;
   font-display: swap;
-  src: url(font-1.woff2) format('truetype');
+  src: url(font-1.woff2?v=14efb9443652) format('truetype');
 }
 @font-face {
   font-family: 'Cormorant Garamond';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(font-2.woff2) format('truetype');
+  src: url(font-2.woff2?v=6d37a86241a2) format('truetype');
 }
 @font-face {
   font-family: 'Cormorant Garamond';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url(font-3.woff2) format('truetype');
+  src: url(font-3.woff2?v=1724047c8988) format('truetype');
 }
 @font-face {
   font-family: 'Manrope';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(font-4.woff2) format('truetype');
+  src: url(font-4.woff2?v=a13d9b41b0a4) format('truetype');
 }
 @font-face {
   font-family: 'Manrope';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url(font-5.woff2) format('truetype');
+  src: url(font-5.woff2?v=f433e5d333be) format('truetype');
 }
 @font-face {
   font-family: 'Manrope';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url(font-6.woff2) format('truetype');
+  src: url(font-6.woff2?v=6bad1a774228) format('truetype');
 }
 @font-face {
   font-family: 'Manrope';
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url(font-7.woff2) format('truetype');
+  src: url(font-7.woff2?v=b9584e099e0e) format('truetype');
 }

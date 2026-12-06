@@ -15,7 +15,7 @@ $revisionIcon = static function (string $name): string {
 <section class="service-tariffs landing-offer revision-offer" id="revision" aria-labelledby="revision-offer-title">
     <div class="landing-offer__hero">
         <div class="landing-offer__visual">
-            <img src="assets/images/tariffs/revision-devices-v2.png" width="1536" height="1024" alt="Ноутбук с кодом, панелями настроек и гаечным ключом" decoding="async" loading="lazy">
+            <img src="<?= vegaAssetUrl('assets/images/tariffs/revision-devices-v2.png') ?>" width="1536" height="1024" alt="Ноутбук с кодом, панелями настроек и гаечным ключом" decoding="async" loading="lazy">
         </div>
         <div class="landing-offer__intro">
             <div class="landing-offer__title-row">

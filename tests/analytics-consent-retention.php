@@ -16,8 +16,12 @@ function checkAnalyticsRetention(bool $condition, string $message): void
 }
 
 // The connection-local table shadows the real journal and disappears on disconnect.
-$create = $pdo->query('SHOW CREATE TABLE analytics_consent_events')->fetch(PDO::FETCH_NUM)[1];
-$pdo->exec(preg_replace('/^CREATE TABLE/', 'CREATE TEMPORARY TABLE', $create));
+foreach(['analytics_consent_events','destruction_runs','destruction_events','destruction_instances','destruction_restorations'] as $table){
+    $create=$pdo->query('SHOW CREATE TABLE '.$table)->fetch(PDO::FETCH_NUM)[1];
+    $create=preg_replace('/^\s*CONSTRAINT[^\n]*\n?/m','',$create);
+    $create=preg_replace('/,\s*\)/',"\n)",$create);
+    $pdo->exec(preg_replace('/^CREATE TABLE/', 'CREATE TEMPORARY TABLE', $create));
+}
 $service = new AnalyticsConsentService($pdo);
 
 foreach ([
@@ -35,7 +39,7 @@ $withdraw = '00000000-0000-4000-8000-000000000002';
 $replacement = '00000000-0000-4000-8000-000000000003';
 $state = $service->record($browser, $accept, 'accepted', null);
 $original = $pdo->query('SELECT * FROM analytics_consent_events ORDER BY id LIMIT 1')->fetch();
-checkAnalyticsRetention($original['choice_expires_at'] === AnalyticsConsentService::addMonths($original['created_at'], 6), 'Consent duration');
+checkAnalyticsRetention($original['choice_expires_at'] === AnalyticsConsentService::choiceExpiry($original['created_at']), 'Three-day consent duration');
 checkAnalyticsRetention($original['retention_until'] === AnalyticsConsentService::addMonths($original['choice_expires_at'], 12), 'Evidence after expiry');
 $service->record($browser, $accept, 'accepted', null);
 checkAnalyticsRetention((int) $pdo->query('SELECT COUNT(*) FROM analytics_consent_events')->fetchColumn() === 1, 'Retry must not extend consent');

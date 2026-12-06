@@ -37,20 +37,21 @@ foreach ($tariffs as $tariff) {
 
     <link
         rel="stylesheet"
-        href="styles.css?v=<?= filemtime(__DIR__ . '/styles.css') ?>">
-    <link rel="stylesheet" href="landing-offer.css?v=<?= filemtime(__DIR__ . '/landing-offer.css') ?>">
-    <link rel="stylesheet" href="tariff-cart.css?v=<?= filemtime(__DIR__ . '/tariff-cart.css') ?>">
+        href="<?= vegaAssetUrl('styles.css') ?>">
+    <link rel="stylesheet" href="<?= vegaAssetUrl('landing-offer.css') ?>">
+    <link rel="stylesheet" href="<?= vegaAssetUrl('tariff-cart.css') ?>">
+    <link rel="stylesheet" href="<?= vegaAssetUrl('tariffs-mobile.css') ?>">
 
-    <script src="assets/vendor/gsap.min.js?v=3.15.0" defer></script>
-    <script src="assets/vendor/ScrollTrigger.min.js?v=3.15.0" defer></script>
-    <script src="assets/vendor/lenis.min.js?v=1.3.27" defer></script>
-    <script src="assets/vendor/motion.js?v=14.6.0" defer></script>
-    <script src="animation-runtime.js?v=1" defer></script>
+    <script src="<?= vegaAssetUrl('assets/vendor/gsap.min.js') ?>" defer></script>
+    <script src="<?= vegaAssetUrl('assets/vendor/ScrollTrigger.min.js') ?>" defer></script>
+    <script src="<?= vegaAssetUrl('assets/vendor/lenis.min.js') ?>" defer></script>
+    <script src="<?= vegaAssetUrl('assets/vendor/motion.js') ?>" defer></script>
+    <script src="<?= vegaAssetUrl('animation-runtime.js') ?>" defer></script>
 
 
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png?v=cursor-3">
-    <link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon-16x16.png?v=cursor-3">
-    <link rel="apple-touch-icon" href="assets/images/favicon-512.png?v=cursor-3">
+    <link rel="icon" type="image/png" sizes="32x32" href="<?= vegaAssetUrl('assets/images/favicon-32x32.png') ?>">
+    <link rel="icon" type="image/png" sizes="16x16" href="<?= vegaAssetUrl('assets/images/favicon-16x16.png') ?>">
+    <link rel="apple-touch-icon" href="<?= vegaAssetUrl('assets/images/favicon-512.png') ?>">
 </head>
 
 
@@ -297,16 +298,16 @@ foreach ($tariffs as $tariff) {
                         <?php if ($service['slug'] === 'other'): ?>
                             <?php if (is_file(__DIR__ . '/assets/alien/tariffs/idle-manifest.js')): ?>
                                 <div class="tariffs-alien" data-contact-alien aria-hidden="true">
-                                    <img class="contact-alien__fallback" src="assets/alien/tariffs/idle-full-poster.png" width="320" height="326" alt="" loading="lazy" draggable="false">
+                                    <img class="contact-alien__fallback" src="<?= vegaAssetUrl('assets/alien/tariffs/idle-full-poster.png') ?>" width="320" height="326" alt="" loading="lazy" draggable="false">
                                     <canvas class="contact-alien__canvas" width="320" height="326" hidden></canvas>
                                 </div>
                             <?php else: ?>
-                                <img class="tariffs-alien" src="assets/images/tariffs-alien.png" width="1244" height="1264" alt="" aria-hidden="true" loading="lazy" draggable="false">
+                                <img class="tariffs-alien" src="<?= vegaAssetUrl('assets/images/tariffs-alien.png') ?>" width="1244" height="1264" alt="" aria-hidden="true" loading="lazy" draggable="false">
                             <?php endif; ?>
                         <?php endif; ?>
                         <?php if ($service['slug'] === 'other' && is_file(__DIR__ . '/assets/alien/tariffs/idle-manifest.js')): ?>
                             <div class="showcase-mascot" data-contact-alien aria-hidden="true">
-                                <img class="contact-alien__fallback" src="assets/alien/tariffs/idle-full-poster.png" width="320" height="326" alt="" loading="lazy" draggable="false">
+                                <img class="contact-alien__fallback" src="<?= vegaAssetUrl('assets/alien/tariffs/idle-full-poster.png') ?>" width="320" height="326" alt="" loading="lazy" draggable="false">
                                 <canvas class="contact-alien__canvas" width="320" height="326" hidden></canvas>
                             </div>
                         <?php endif; ?>
@@ -400,7 +401,7 @@ foreach ($tariffs as $tariff) {
 ============================ -->
 
     <script>window.VEGA_TARIFFS = <?= json_encode($browserTariffs, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
-    <script src="assets/js/service-cart.js"></script>
+    <script src="<?= vegaAssetUrl('assets/js/service-cart.js') ?>"></script>
     <script>
         /*
         Получаем сохранённую корзину.
@@ -795,14 +796,15 @@ foreach ($tariffs as $tariff) {
     </script>
 
 
+    <script src="<?= vegaAssetUrl('tariffs-mobile.js') ?>"></script>
     <div class="cart-vega-nebula tariffs-ursa-nebula" id="ursa-minor-note" role="tooltip" aria-hidden="true">Малая медведица</div>
     <div class="cart-vega-nebula tariffs-cassiopeia-nebula" id="cassiopeia-note" role="tooltip" aria-hidden="true">Кассиопея</div>
     <div class="cart-vega-nebula tariffs-ursa-major-nebula" id="ursa-major-note" role="tooltip" aria-hidden="true">Большая медведица</div>
     <div class="cart-vega-nebula tariffs-reference-nebula" id="reference-constellation-note" role="tooltip" aria-hidden="true">Орион</div>
-    <script src="cursor-stars.js?v=<?= filemtime(__DIR__ . '/cursor-stars.js') ?>"></script>
+    <script src="<?= vegaAssetUrl('cursor-stars.js') ?>"></script>
     <?php if (is_file(__DIR__ . '/assets/alien/tariffs/idle-manifest.js')): ?>
-        <script src="assets/alien/tariffs/idle-manifest.js?v=<?= filemtime(__DIR__ . '/assets/alien/tariffs/idle-manifest.js') ?>" defer></script>
-        <script src="contact-alien-idle.js?v=<?= filemtime(__DIR__ . '/contact-alien-idle.js') ?>" defer></script>
+        <script src="<?= vegaAssetUrl('assets/alien/tariffs/idle-manifest.js') ?>" defer></script>
+        <script src="<?= vegaAssetUrl('contact-alien-idle.js') ?>" defer></script>
     <?php endif; ?>
 </body>
 

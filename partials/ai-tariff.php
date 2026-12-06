@@ -16,7 +16,7 @@ $aiIcon = static function (string $name): string {
 <section class="service-tariffs landing-offer ai-offer" id="ai" aria-labelledby="ai-offer-title">
     <div class="landing-offer__hero">
         <div class="landing-offer__visual">
-            <img src="assets/images/tariffs/ai-devices-v2.png" width="1536" height="1024" alt="Ноутбук с символом AI, чат-панелями и виртуальным помощником" decoding="async" loading="lazy">
+            <img src="<?= vegaAssetUrl('assets/images/tariffs/ai-devices-v2.png') ?>" width="1536" height="1024" alt="Ноутбук с символом AI, чат-панелями и виртуальным помощником" decoding="async" loading="lazy">
         </div>
         <div class="landing-offer__intro">
             <div class="landing-offer__title-row">

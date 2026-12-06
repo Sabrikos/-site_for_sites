@@ -1,0 +1,34 @@
+<?php
+declare(strict_types=1);
+if (PHP_SAPI !== 'cli' || ($argv[1] ?? '') !== '--mysql-isolated') throw new RuntimeException('Isolated runner required');
+$expected=realpath((string)getenv('VEGA_AUDIT_TEST_DATADIR'));
+if(!$expected || !str_contains(str_replace('\\','/',$expected),'/storage/audit-mysql-test-'))throw new RuntimeException('Isolated directory required');
+$pdo=new PDO('mysql:host=127.0.0.1;port=33383;charset=utf8mb4','root','',[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+$actual=$pdo->query('SELECT @@datadir')->fetchColumn();
+if(strcasecmp(rtrim(str_replace('\\','/',$actual),'/'),rtrim(str_replace('\\','/',$expected),'/'))!==0)throw new RuntimeException('Wrong server');
+if(!str_starts_with($pdo->query('SELECT VERSION()')->fetchColumn(),'8.4.'))throw new RuntimeException('MySQL 8.4 required');
+$pdo->exec('CREATE DATABASE vega_clean_schema_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+foreach(['APP_ENV'=>'local','DB_HOST'=>'127.0.0.1','DB_PORT'=>'33383','DB_NAME'=>'vega_clean_schema_test','DB_USER'=>'root','DB_PASSWORD'=>''] as $key=>$value)putenv("$key=$value");
+require __DIR__.'/../bd.php';
+if($pdo->query('SELECT DATABASE()')->fetchColumn()!=='vega_clean_schema_test')throw new RuntimeException('Connector chose wrong DB');
+$sql=file_get_contents(__DIR__.'/../deploy/spaceweb/schema.sql');
+if(preg_match('/\b(?:CREATE\s+DATABASE|USE\s+\w+)/i',$sql))throw new RuntimeException('Schema must preserve selected DB');
+foreach(array_filter(array_map('trim',explode(';',$sql))) as $statement)$pdo->exec($statement);
+echo "PASS: shared env connector, selected schema and clean bootstrap on MySQL 8.4\n";
+// Run the actual migrator, using only a guarded fixture bd.php and synthetic DB.
+$fixture=$expected.'/migration-fixture';mkdir($fixture);mkdir($fixture.'/migrations');
+copy(__DIR__.'/../migrate.php',$fixture.'/migrate.php');
+foreach(glob(__DIR__.'/../migrations/*.sql') as $f)copy($f,$fixture.'/migrations/'.basename($f));
+file_put_contents($fixture.'/bd.php',"<?php \$pdo=\$GLOBALS['pdo'];");
+require $fixture.'/migrate.php';
+$count=(int)$pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn();
+if($count!==count(glob(__DIR__.'/../migrations/[0-9][0-9][0-9]_*.sql')))throw new RuntimeException('Not all migrations registered');
+$fingerprint=static function()use($pdo){$s=[];foreach($pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN) as $t)$s[$t]=$pdo->query("CHECKSUM TABLE `$t` EXTENDED")->fetch(PDO::FETCH_NUM)[1];return $s;};
+$before=$fingerprint();require $fixture.'/migrate.php';if($before!==$fingerprint())throw new RuntimeException('Migrator replay changed data');
+echo "PASS: all $count numbered migrations and repeat with unchanged checksums\n";
+require_once __DIR__.'/../services/PersonalDataService.php';
+$pdo->exec('SET TRANSACTION READ ONLY');$pdo->beginTransaction();$preview=PersonalDataService::previewExpired($pdo);$pdo->rollBack();
+if($before!==$fingerprint())throw new RuntimeException('Preview changed data');
+echo 'PASS: integrated SELECT-only dry-run on full clean schema; predicted events='.array_sum(array_column($preview['audit_preview']['phases'],'potential_events'))."\n";
+foreach(['destruction_runs','destruction_events','destruction_instances','destruction_restorations'] as $t)if((int)$pdo->query("SELECT COUNT(*) FROM $t")->fetchColumn()!==0)throw new RuntimeException('Unexpected audit rows');
+echo "PASS: four InnoDB audit tables empty; no cleanup or external notifications run\n";

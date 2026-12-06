@@ -36,7 +36,7 @@ try {
         if ($method === 'POST') analyticsJson(['error' => 'Обновите настройки аналитики.'], 403);
         $browser = bin2hex(random_bytes(32));
         setcookie('vega_analytics_browser', $browser, [
-            'expires' => strtotime(AnalyticsConsentService::addMonths(gmdate('Y-m-d H:i:s'), AnalyticsConsentService::CHOICE_MONTHS) . ' UTC'),
+            'expires' => strtotime(AnalyticsConsentService::choiceExpiry(gmdate('Y-m-d H:i:s')) . ' UTC'),
             'path' => '/', 'secure' => appIsHttps(), 'httponly' => true, 'samesite' => 'Lax',
         ]);
     }

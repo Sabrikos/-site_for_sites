@@ -15,6 +15,7 @@ storage/rate-limit/
 storage/telegram-offset.txt
 storage/telegram-worker.lock
 storage/*.tmp
+storage/audit-mysql-test-*/
 
 # Front-end dependencies and local browser artifacts
 node_modules/

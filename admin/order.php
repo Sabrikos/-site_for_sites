@@ -33,14 +33,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
         $lifecycleError = $exception->getMessage();
     }
 }
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($_POST['action'] ?? '', ['save_lifecycle', 'contact_today', 'link_chat', 'unlink_chat'], true)) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($_POST['action'] ?? '', ['save_lifecycle', 'contact_today', 'link_chat', 'unlink_chat', 'confirm_archive'], true)) {
     try {
         if (!appCsrfValid('admin_personal_data', is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : null)) {
             throw new DomainException('Обновите страницу и повторите действие.');
         }
         $lifecycle = new OrderLifecycleService($pdo);
         $action = $_POST['action'];
-        if (in_array($action, ['link_chat', 'unlink_chat'], true)) {
+        if ($action === 'confirm_archive') {
+            $completed = OrderLifecycleService::contactFromForm(is_string($_POST['obligations_completed_at'] ?? null) ? $_POST['obligations_completed_at'] : '');
+            $lifecycle->confirmArchive((int) $orderId, $completed ?? '', ($_POST['proof_saved'] ?? null) === '1');
+        } elseif (in_array($action, ['link_chat', 'unlink_chat'], true)) {
             $chatId = filter_var($_POST['chat_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
             if (!$chatId) throw new DomainException('Укажите номер диалога.');
             if ($action === 'link_chat') $lifecycle->linkChat((int) $orderId, (int) $chatId);
@@ -70,7 +73,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'withd
 
 $orderStatement = $pdo->prepare(
     'SELECT id, customer_name, phone, project_comment, total, status, created_at,
-            personal_data_expires_at, personal_data_erased_at, last_contact_at, completed_at, closed_at, price_agreed_at
+            personal_data_expires_at, personal_data_erased_at, last_contact_at, completed_at, closed_at, price_agreed_at,
+            obligations_completed_at, proof_saved_at
      FROM orders
      WHERE id = ?
      LIMIT 1'
@@ -92,7 +96,7 @@ $linkedChats = $linkedChatsStatement->fetchAll(PDO::FETCH_COLUMN);
 $contactLocal = $order['last_contact_at'] ? (new DateTimeImmutable($order['last_contact_at'], new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Europe/Moscow'))->format('Y-m-d\TH:i') : '';
 
 $consentStatement = $pdo->prepare(
-    'SELECT consent_version, privacy_policy_version, accepted_at, retention_until, withdrawn_at, consent_expires_at, consent_ended_at
+    'SELECT purpose_code, consent_version, privacy_policy_version, accepted_at, retention_until, withdrawn_at, consent_expires_at, consent_ended_at
      FROM personal_data_consents WHERE order_id = ? ORDER BY id DESC LIMIT 1'
 );
 $consentStatement->execute([(int) $orderId]);
@@ -140,10 +144,25 @@ $consent = $consentStatement->fetch();
                 </form>
                 <?php if ($order['completed_at']): ?><p>Дата завершения (UTC): <?= appEscape($order['completed_at']) ?></p><?php endif; ?>
                 <?php if ($order['closed_at']): ?><p>Закрыто без заказа (UTC): <?= appEscape($order['closed_at']) ?></p><?php endif; ?>
-                <?php if (RetentionPolicy::protected($order['status'])): ?>
+                <?php if ($order['status'] === 'completed' && $order['proof_saved_at'] && $order['obligations_completed_at']): ?>
+                    <p>Подтверждения сохранены вами вне сайта. Срок удаления контактных данных: <?= appEscape((string) $order['personal_data_expires_at']) ?> UTC. Полный комментарий будет очищен при следующем запуске очистки; консультационная переписка — по своему сроку.</p>
+                <?php elseif (RetentionPolicy::protected($order['status'])): ?>
                     <p>Общая очистка консультаций не применяется. Нужно отдельно определить основание, состав и срок хранения документов заказа. Это не разрешение на бессрочное хранение.</p>
                 <?php else: ?>
                     <p>Удаление контактных данных запланировано на <?= appEscape((string) $order['personal_data_expires_at']) ?> UTC. При закрытии без заказа — не позднее 30 дней, если текущий срок не истекает раньше.</p>
+                <?php endif; ?>
+                <?php if ($order['status'] === 'completed' && empty($order['proof_saved_at'])): ?>
+                <form method="post" class="admin-order-pricing">
+                    <input type="hidden" name="csrf_token" value="<?= appEscape($personalDataCsrf) ?>">
+                    <input type="hidden" name="action" value="confirm_archive">
+                    <label for="obligationsCompletedAt">Обязательства завершены (московское время)</label>
+                    <input id="obligationsCompletedAt" name="obligations_completed_at" type="datetime-local" required max="<?= appEscape((new DateTimeImmutable('now', new DateTimeZone('Europe/Moscow')))->format('Y-m-d\TH:i')) ?>">
+                    <label><input type="checkbox" name="proof_saved" value="1" required> Подтверждения условий, оплаты и выполнения сохранены в моей защищённой папке в РФ. Все работы и обязательства по исправлениям завершены.</label>
+                    <p>После подтверждения полный комментарий и просроченная консультационная переписка могут быть удалены при следующей очистке. Минимальная карточка заказа хранится три года от указанной даты. Повторное сохранение срок не продлевает.</p>
+                    <button type="submit">Подтвердить архивирование</button>
+                </form>
+                <?php elseif ($order['proof_saved_at']): ?>
+                    <p>Обязательства завершены: <?= appEscape((string) $order['obligations_completed_at']) ?> UTC. Сохранение подтверждений отмечено: <?= appEscape($order['proof_saved_at']) ?> UTC.</p>
                 <?php endif; ?>
                 <h3>Переписка по заказу</h3>
                 <p>Привязывайте только диалоги, необходимые для выполнения заказа и подтверждения договорённостей.</p>
@@ -173,10 +192,10 @@ $consent = $consentStatement->fetch();
                         <p><?= appEscape($order['phone']) ?></p>
                         <p>Срок хранения персональных данных: <?= appEscape((string) ($order['personal_data_expires_at'] ?? 'не задан')) ?></p>
                         <?php if ($consent): ?>
-                            <p>Согласие: <?= appEscape($consent['consent_version']) ?>, принято <?= appEscape($consent['accepted_at']) ?></p>
+                            <p><?= ($consent['purpose_code'] ?? '') === 'hosting_storage' ? 'Согласие на передачу SpaceWeb' : 'Согласие на обработку заявки' ?>: <?= appEscape($consent['consent_version']) ?>, принято <?= appEscape($consent['accepted_at']) ?></p>
                             <p>Версия политики: <?= appEscape($consent['privacy_policy_version']) ?></p>
-                            <p>Согласие действует до: <?= appEscape((string) ($consent['consent_ended_at'] ?: $consent['consent_expires_at'])) ?><?= $consent['consent_ended_at'] ? ' (действие прекращено)' : '' ?></p>
-                            <p>Подтверждение согласия хранится до: <?= appEscape($consent['retention_until']) ?></p>
+                            <p>Согласие действует до: <?= appEscape((string) ($consent['consent_ended_at'] ?: ($consent['consent_expires_at'] ?: 'до достижения цели размещения и хранения либо отзыва'))) ?><?= $consent['consent_ended_at'] ? ' (действие прекращено)' : '' ?></p>
+                            <p>Подтверждение согласия хранится до: <?= appEscape(($consent['purpose_code'] ?? '') === 'hosting_storage' && !$consent['consent_ended_at'] ? 'в течение действия согласия; затем 3 года' : $consent['retention_until']) ?></p>
                         <?php endif; ?>
                         <?php if (!empty($order['project_comment'])): ?><p><?= appEscape($order['project_comment']) ?></p><?php endif; ?>
                     </div>

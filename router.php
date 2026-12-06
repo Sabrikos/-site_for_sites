@@ -10,7 +10,7 @@ if ($path === '/admin' || $path === '/admin/') {
     return true;
 }
 
-$publicPages = ['404.php', 'index.php', 'home.php', 'tariffs.php', 'cart.php', 'create-order.php', 'privacy.php', 'telegram-webhook.php'];
+$publicPages = ['404.php', 'index.php', 'home.php', 'tariffs.php', 'cart.php', 'create-order.php', 'privacy.php', 'consent.php', 'telegram-webhook.php'];
 $blocked = preg_match('~(?:^|/)[.]|\x00|^/(?:storage|services|migrations|tests|docs)(?:/|$)~i', $path);
 $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
 if ($path !== '/' && $extension === 'php') {

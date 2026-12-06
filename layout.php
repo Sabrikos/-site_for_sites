@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/services/PublicAssets.php';
 
 
 /* ==================================================
@@ -19,7 +20,7 @@ function renderHeader()
                 aria-label="Vega Studio — на главную"
             >
                 <img
-                    src="assets/images/vega-logo.png"
+                    src="<?= vegaAssetUrl('assets/images/vega-logo.png') ?>"
                     alt=""
                     class="logo-image"
                     aria-hidden="true"
@@ -117,10 +118,10 @@ function renderHeader()
 
     </header>
     <div class="mobile-menu-shade" hidden></div>
-    <script src="mobile-navigation.js?v=2" defer></script>
+    <script src="<?= vegaAssetUrl('mobile-navigation.js') ?>" defer></script>
 
-    <script src="cart-store.js?v=<?= filemtime(__DIR__ . '/cart-store.js') ?>"></script>
-    <script src="web-chat.js?v=<?= filemtime(__DIR__ . '/web-chat.js') ?>" defer></script>
+    <script src="<?= vegaAssetUrl('cart-store.js') ?>"></script>
+    <script src="<?= vegaAssetUrl('web-chat.js') ?>" defer></script>
     <?php require __DIR__ . '/analytics.php'; ?>
 
 <?php
@@ -237,7 +238,7 @@ function renderFooter()
 
             <!-- Услуги -->
 
-            <div class="footer-column">
+            <div class="footer-column footer-column--services">
 
                 <h3>
                     Услуги
@@ -265,7 +266,7 @@ function renderFooter()
 
             <!-- Студия -->
 
-            <div class="footer-column">
+            <div class="footer-column footer-column--studio">
 
                 <h3>
                     Студия
@@ -289,13 +290,15 @@ function renderFooter()
 
             <!-- Контакты -->
 
-            <div class="footer-column">
+            <div class="footer-column footer-column--contacts">
 
                 <h3>
                     Связаться
                 </h3>
 
-                <p class="footer-contact-todo">Контакты будут опубликованы после подтверждения владельцем.</p>
+                <a href="tel:+79381163164"><svg class="footer-contact-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m7 3 3 5-2 2c1 3 3 5 6 6l2-2 5 3-1 4C10 22 2 14 3 4Z"/></svg>+7 (938) 116-31-64</a>
+                <a href="https://max.ru/u/f9LHodD0cOLkwForbNf0t6vfy3uBvEJ8IpL_G9d5WP1wb0eWrrSpmq0D_0Y" target="_blank" rel="noopener noreferrer"><svg class="footer-contact-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M20 11.5a8 8 0 0 1-8 8 9 9 0 0 1-3.5-.7L4 20l1.2-4.5A9 9 0 0 1 4 11.5a8 8 0 0 1 16 0Z"/></svg>Написать в MAX</a>
+                <a href="mailto:Ve9a.Studio@yandex.ru"><svg class="footer-contact-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>Ve9a.Studio@yandex.ru</a>
 
             </div>
 
@@ -314,6 +317,8 @@ function renderFooter()
             <span>
                 Разработка цифровых решений
             </span>
+
+            <a class="analytics-settings-link" data-analytics-settings href="privacy.php#analytics-cookies" aria-controls="analytics-preferences" aria-expanded="false">Настройки cookie</a>
 
         </div>
 

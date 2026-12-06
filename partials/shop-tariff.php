@@ -16,7 +16,7 @@ $shopIcon = static function (string $name): string {
 <section class="service-tariffs landing-offer shop-offer" id="shop" aria-labelledby="shop-offer-title">
     <div class="landing-offer__hero">
         <div class="landing-offer__visual">
-            <img src="assets/images/tariffs/shop-devices-v3.png" width="1536" height="1024" alt="Интернет-магазин на ноутбуке, корзина покупок и посылка" decoding="async" loading="lazy">
+            <img src="<?= vegaAssetUrl('assets/images/tariffs/shop-devices-v3.png') ?>" width="1536" height="1024" alt="Интернет-магазин на ноутбуке, корзина покупок и посылка" decoding="async" loading="lazy">
         </div>
         <div class="landing-offer__intro">
             <div class="landing-offer__title-row">

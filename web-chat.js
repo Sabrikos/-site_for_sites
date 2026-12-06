@@ -34,6 +34,50 @@
   const status = root.querySelector(".web-chat-status");
   const error = root.querySelector(".web-chat-error");
   const announcer = root.querySelector(".web-chat-announcer");
+  // Keep the closed launcher out of a mobile form's submit-button touch area.
+  const phoneLayout = matchMedia("(max-width: 1100px) and (pointer: coarse)");
+  const leadSubmits = Array.from(document.querySelectorAll(".contact-submit, .cart-page--basket .cart-order-button, .checkout-page--application #orderForm"));
+  let submitObserver;
+  function fitChatViewport() {
+    const viewport = window.visualViewport;
+    const height = viewport?.height || innerHeight;
+    const bottomInset = Math.max(0, innerHeight - height - (viewport?.offsetTop || 0));
+    root.classList.toggle("is-short-viewport", phoneLayout.matches && height <= 600);
+    root.classList.toggle("is-viewport-reduced", phoneLayout.matches && bottomInset > 0);
+    if (phoneLayout.matches) {
+      root.style.setProperty("--chat-viewport-height", height + "px");
+      root.style.setProperty("--chat-viewport-bottom", bottomInset + "px");
+    } else {
+      root.style.removeProperty("--chat-viewport-height");
+      root.style.removeProperty("--chat-viewport-bottom");
+    }
+  }
+  function watchSubmitArea() {
+    fitChatViewport();
+    submitObserver?.disconnect();
+    root.classList.remove("is-launcher-obstructed");
+    if (!phoneLayout.matches || !leadSubmits.length) return;
+    const blocked = new Set();
+    const bottom = parseFloat(getComputedStyle(toggle).bottom) || 16;
+    const bandTop = Math.max(0, innerHeight - bottom - toggle.getBoundingClientRect().height - 8);
+    submitObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) blocked.add(entry.target);
+        else blocked.delete(entry.target);
+      }
+      root.classList.toggle("is-launcher-obstructed", blocked.size > 0);
+    }, { rootMargin: `-${bandTop}px 0px 0px 0px` });
+    leadSubmits.forEach(button => {
+      if (!button.matches('.cart-page--basket .cart-order-button, .checkout-page--application #orderForm') || matchMedia('(max-width: 600px)').matches) {
+        submitObserver.observe(button);
+      }
+    });
+  }
+  phoneLayout.addEventListener("change", watchSubmitArea);
+  window.addEventListener("resize", watchSubmitArea, { passive: true });
+  window.visualViewport?.addEventListener("resize", watchSubmitArea, { passive: true });
+  window.visualViewport?.addEventListener("scroll", fitChatViewport, { passive: true });
+  watchSubmitArea();
   let lastId = 0;
   let csrf = "";
   let starting = false;
@@ -270,6 +314,7 @@
   }
 
   async function openChat() {
+    fitChatViewport();
     root.classList.add("is-open");
     toggle.setAttribute("aria-expanded", "true");
     panel.setAttribute("aria-hidden", "false");
@@ -295,6 +340,7 @@
   function closeChat() {
     stopFollowing();
     root.classList.remove("is-open");
+    watchSubmitArea();
     toggle.setAttribute("aria-expanded", "false");
     panel.setAttribute("aria-hidden", "true");
     for (const { item, text } of animated.values()) item.textContent = text;

@@ -1,0 +1,325 @@
+{
+    "algorithm": "sha256-12",
+    "files": {
+        "analytics-consent.css": {
+            "version": "49ea08d48f73",
+            "bytes": 2980
+        },
+        "analytics-consent.js": {
+            "version": "67daa7649649",
+            "bytes": 16958
+        },
+        "animation-runtime.js": {
+            "version": "67f9fa9b4ffe",
+            "bytes": 1317
+        },
+        "assets/alien/cursor-video/library/legs-poster.png": {
+            "version": "fc8b38871f9c",
+            "bytes": 83915
+        },
+        "assets/alien/idle-manifest.js": {
+            "version": "0bdbd0233120",
+            "bytes": 1128
+        },
+        "assets/alien/tariffs/idle-full-poster.png": {
+            "version": "e277004eba2f",
+            "bytes": 71774
+        },
+        "assets/alien/tariffs/idle-manifest.js": {
+            "version": "ed911d6f4b17",
+            "bytes": 1105
+        },
+        "assets/fonts/InterVariable.woff2": {
+            "version": "693b77d4f32e",
+            "bytes": 352240
+        },
+        "assets/fonts/hero-critical.js": {
+            "version": "12985b2cd4f1",
+            "bytes": 117407
+        },
+        "assets/images/404-space-scene.webp": {
+            "version": "ed14cab85fe5",
+            "bytes": 1154640
+        },
+        "assets/images/favicon-16x16.png": {
+            "version": "c67f4779cba8",
+            "bytes": 594
+        },
+        "assets/images/favicon-32x32.png": {
+            "version": "13f759b5aafc",
+            "bytes": 1703
+        },
+        "assets/images/favicon-512.png": {
+            "version": "9bb7968ab43d",
+            "bytes": 170356
+        },
+        "assets/images/tariffs-alien.png": {
+            "version": "83224ca0b1f2",
+            "bytes": 806512
+        },
+        "assets/images/tariffs/ai-devices-v2.png": {
+            "version": "60a8e8a1c349",
+            "bytes": 1467433
+        },
+        "assets/images/tariffs/landing-devices-v3.png": {
+            "version": "b3739e2b1e7a",
+            "bytes": 1406964
+        },
+        "assets/images/tariffs/revision-devices-v2.png": {
+            "version": "021fdd4f039d",
+            "bytes": 1421675
+        },
+        "assets/images/tariffs/shop-devices-v3.png": {
+            "version": "db72438c4b50",
+            "bytes": 1362873
+        },
+        "assets/images/vega-logo.png": {
+            "version": "b78962266e76",
+            "bytes": 685379
+        },
+        "assets/js/service-cart.js": {
+            "version": "1c2e5ba6b922",
+            "bytes": 2542
+        },
+        "assets/js/single-submit.js": {
+            "version": "00620de05b25",
+            "bytes": 1134
+        },
+        "assets/vendor/ScrollTrigger.min.js": {
+            "version": "b0b14d67b55b",
+            "bytes": 44575
+        },
+        "assets/vendor/gsap.min.js": {
+            "version": "92bb9a96476f",
+            "bytes": 72927
+        },
+        "assets/vendor/lenis.min.js": {
+            "version": "80f53e77f1c1",
+            "bytes": 18815
+        },
+        "assets/vendor/motion.js": {
+            "version": "5cd165acfdf8",
+            "bytes": 172451
+        },
+        "cart-mobile.css": {
+            "version": "c294333ccc3c",
+            "bytes": 6347
+        },
+        "cart-store.js": {
+            "version": "c47259e54b03",
+            "bytes": 2648
+        },
+        "checkout-mobile.css": {
+            "version": "ebad94d6ba6e",
+            "bytes": 5961
+        },
+        "cms-picker.js": {
+            "version": "9e8c51bcb5d4",
+            "bytes": 6406
+        },
+        "contact-alien-idle.js": {
+            "version": "5b1ecfc84e0b",
+            "bytes": 3234
+        },
+        "contact-wizard.js": {
+            "version": "8036e8920fe8",
+            "bytes": 8864
+        },
+        "cursor-stars.js": {
+            "version": "8876479a29fd",
+            "bytes": 21736
+        },
+        "error-page.css": {
+            "version": "629cfb09fced",
+            "bytes": 3577
+        },
+        "home-services.css": {
+            "version": "a6db7786b898",
+            "bytes": 1413
+        },
+        "landing-offer.css": {
+            "version": "bd7d48e1b2ae",
+            "bytes": 20490
+        },
+        "mobile-navigation.js": {
+            "version": "d60d8852c0b8",
+            "bytes": 2112
+        },
+        "planet-panels.js": {
+            "version": "8574192ae462",
+            "bytes": 14249
+        },
+        "portfolio/apex-detailing/gallery.css": {
+            "version": "5cef83a8cff8",
+            "bytes": 11612
+        },
+        "portfolio/apex-detailing/js/site.js": {
+            "version": "a380d5749e34",
+            "bytes": 51699
+        },
+        "portfolio/apex-detailing/studio.css": {
+            "version": "925e515b79f8",
+            "bytes": 27631
+        },
+        "portfolio/apex-detailing/styles.css": {
+            "version": "55cf2eaf4071",
+            "bytes": 43487
+        },
+        "portfolio/ramen-404/chef.css": {
+            "version": "fe8e205754d3",
+            "bytes": 10644
+        },
+        "portfolio/ramen-404/js/site.js": {
+            "version": "c03d5ebde0c6",
+            "bytes": 86880
+        },
+        "portfolio/ramen-404/styles.css": {
+            "version": "267b14b1e5d8",
+            "bytes": 62920
+        },
+        "portfolio/tiho/animations.js": {
+            "version": "070f55b3621b",
+            "bytes": 2463
+        },
+        "portfolio/tiho/assets/botanical-shadow.svg": {
+            "version": "2825e31bb4bf",
+            "bytes": 2806
+        },
+        "portfolio/tiho/assets/fon03.webp": {
+            "version": "1c4c223bfb29",
+            "bytes": 1278898
+        },
+        "portfolio/tiho/assets/fon1.webp": {
+            "version": "c1cdbae71be8",
+            "bytes": 947340
+        },
+        "portfolio/tiho/assets/fon2.webp": {
+            "version": "5955046aec50",
+            "bytes": 726970
+        },
+        "portfolio/tiho/assets/font-0.woff2": {
+            "version": "0b9a8a33cfaa",
+            "bytes": 293036
+        },
+        "portfolio/tiho/assets/font-1.woff2": {
+            "version": "14efb9443652",
+            "bytes": 293244
+        },
+        "portfolio/tiho/assets/font-2.woff2": {
+            "version": "6d37a86241a2",
+            "bytes": 290236
+        },
+        "portfolio/tiho/assets/font-3.woff2": {
+            "version": "1724047c8988",
+            "bytes": 290496
+        },
+        "portfolio/tiho/assets/font-4.woff2": {
+            "version": "a13d9b41b0a4",
+            "bytes": 94972
+        },
+        "portfolio/tiho/assets/font-5.woff2": {
+            "version": "f433e5d333be",
+            "bytes": 95060
+        },
+        "portfolio/tiho/assets/font-6.woff2": {
+            "version": "6bad1a774228",
+            "bytes": 95096
+        },
+        "portfolio/tiho/assets/font-7.woff2": {
+            "version": "b9584e099e0e",
+            "bytes": 94928
+        },
+        "portfolio/tiho/assets/fonts.css": {
+            "version": "36e6a7ae8f32",
+            "bytes": 1364
+        },
+        "portfolio/tiho/assets/logo.png": {
+            "version": "dbdea37b51ed",
+            "bytes": 841752
+        },
+        "portfolio/tiho/assets/vendor/ScrollTrigger.min.js": {
+            "version": "b0b14d67b55b",
+            "bytes": 44575
+        },
+        "portfolio/tiho/assets/vendor/gsap.min.js": {
+            "version": "92bb9a96476f",
+            "bytes": 72927
+        },
+        "portfolio/tiho/assets/vendor/lenis.js": {
+            "version": "a3fa0905c86b",
+            "bytes": 34322
+        },
+        "portfolio/tiho/assets/vendor/motion.js": {
+            "version": "7893e009c6a7",
+            "bytes": 153875
+        },
+        "portfolio/tiho/catalog.js": {
+            "version": "a44183966324",
+            "bytes": 3789
+        },
+        "portfolio/tiho/favorites.css": {
+            "version": "94a4b74a85ea",
+            "bytes": 8756
+        },
+        "portfolio/tiho/favorites.js": {
+            "version": "61d15d7845f8",
+            "bytes": 6473
+        },
+        "portfolio/tiho/redesign.css": {
+            "version": "2db8c3fed77a",
+            "bytes": 18078
+        },
+        "portfolio/tiho/saved-items.js": {
+            "version": "48a218b85b59",
+            "bytes": 4766
+        },
+        "portfolio/tiho/script.js": {
+            "version": "53b6c5c8887a",
+            "bytes": 10245
+        },
+        "portfolio/tiho/style.css": {
+            "version": "f85ec44febb3",
+            "bytes": 24732
+        },
+        "portfolio/tiho/warmth.css": {
+            "version": "8e7f2f842368",
+            "bytes": 24764
+        },
+        "projects-carousel.js": {
+            "version": "48531045d068",
+            "bytes": 2957
+        },
+        "service-select.js": {
+            "version": "7e02898a376e",
+            "bytes": 9241
+        },
+        "sphere-code-loop.js": {
+            "version": "92624886cbc5",
+            "bytes": 21583
+        },
+        "styles.css": {
+            "version": "37b8d9cd1ca1",
+            "bytes": 242878
+        },
+        "tariff-cart.css": {
+            "version": "a947a1808da5",
+            "bytes": 6096
+        },
+        "tariffs-mobile.css": {
+            "version": "6f58f5218590",
+            "bytes": 13834
+        },
+        "tariffs-mobile.js": {
+            "version": "cb634062b6bc",
+            "bytes": 14441
+        },
+        "technology-stack.js": {
+            "version": "c19e094b43ed",
+            "bytes": 6033
+        },
+        "web-chat.js": {
+            "version": "90a66a1a8822",
+            "bytes": 19113
+        }
+    }
+}

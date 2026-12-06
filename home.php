@@ -5,7 +5,6 @@ require_once __DIR__ . '/services/OrderService.php';
 require_once __DIR__ . '/services/SupportRelay.php';
 require_once __DIR__ . '/layout.php';
 require_once __DIR__ . '/services/ServiceCatalog.php';
-require_once __DIR__ . '/components/ServiceFeatures.php';
 
 appStartSession();
 $homeCsrf = appCsrfToken('home_lead_csrf');
@@ -25,13 +24,6 @@ $successOrderId = null;
 
 $catalog = new ServiceCatalog($pdo);
 $services = $catalog->categories();
-$featuresByTariff = $catalog->features();
-$baseByService = [];
-foreach ($catalog->tariffs() as $tariff) {
-    if ($tariff['item_type'] !== 'service') continue;
-    $serviceId = (int) $tariff['service_id'];
-    if (!isset($baseByService[$serviceId]) || (int) $tariff['price'] < (int) $baseByService[$serviceId]['price']) $baseByService[$serviceId] = $tariff;
-}
 
 
 
@@ -50,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $projectUrgency = is_string($_POST['project_urgency'] ?? null) ? $_POST['project_urgency'] : 'standard';
     $urgencyLabels = ['standard' => 'Обычные сроки', 'urgent' => 'Срочно', 'discuss' => 'Сроки обсудим'];
     if (!isset($urgencyLabels[$projectUrgency])) { $errors[] = 'Выберите срок выполнения из списка.'; }
-    $personalDataConsent = is_string($_POST['personal_data_consent'] ?? null) && $_POST['personal_data_consent'] === '1';
+    $spacewebConsent = ConsentService::hostingChoice($_POST);
 
     if (!appCsrfValid('home_lead_csrf', is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : null)) {
         $errors[] = 'Форма устарела. Обновите страницу и повторите отправку.';
@@ -73,8 +65,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($serviceId === false) $errors[] = 'Выберите услугу из списка.';
     }
 
-    if (!$personalDataConsent) {
-        $errors[] = 'Подтвердите согласие на обработку персональных данных';
+    if (!$spacewebConsent) {
+        $errors[] = 'Подтвердите согласие на передачу данных SpaceWeb для обработки и хранения';
     }
 
     $requestToken = is_string($_POST['request_token'] ?? null) ? $_POST['request_token'] : '';
@@ -118,18 +110,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $title ?></title>
-    <link rel="stylesheet" href="styles.css?v=<?= filemtime(__DIR__ . '/styles.css') ?>">
-    <link rel="stylesheet" href="home-services.css?v=<?= filemtime(__DIR__ . '/home-services.css') ?>">
+    <link rel="stylesheet" href="<?= vegaAssetUrl('styles.css') ?>">
+    <link rel="stylesheet" href="<?= vegaAssetUrl('home-services.css') ?>">
+    <!-- Critical font must be ready before the Hero's first paint. -->
+    <script src="<?= vegaAssetUrl('assets/fonts/hero-critical.js') ?>"></script>
 
-    <script src="assets/vendor/gsap.min.js?v=3.15.0" defer></script>
-    <script src="assets/vendor/ScrollTrigger.min.js?v=3.15.0" defer></script>
-    <script src="assets/vendor/lenis.min.js?v=1.3.27" defer></script>
-    <script src="assets/vendor/motion.js?v=14.6.0" defer></script>
-    <script src="animation-runtime.js?v=1" defer></script>
+    <script src="<?= vegaAssetUrl('assets/vendor/gsap.min.js') ?>" defer></script>
+    <script src="<?= vegaAssetUrl('assets/vendor/ScrollTrigger.min.js') ?>" defer></script>
+    <script src="<?= vegaAssetUrl('assets/vendor/lenis.min.js') ?>" defer></script>
+    <script src="<?= vegaAssetUrl('assets/vendor/motion.js') ?>" defer></script>
+    <script src="<?= vegaAssetUrl('animation-runtime.js') ?>" defer></script>
 
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png?v=cursor-3">
-    <link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon-16x16.png?v=cursor-3">
-    <link rel="apple-touch-icon" href="assets/images/favicon-512.png?v=cursor-3">
+    <link rel="icon" type="image/png" sizes="32x32" href="<?= vegaAssetUrl('assets/images/favicon-32x32.png') ?>">
+    <link rel="icon" type="image/png" sizes="16x16" href="<?= vegaAssetUrl('assets/images/favicon-16x16.png') ?>">
+    <link rel="apple-touch-icon" href="<?= vegaAssetUrl('assets/images/favicon-512.png') ?>">
 </head>
 
 <body class="home-page">
@@ -307,10 +301,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             </span>
                             <div><h3><?= htmlspecialchars($service['name']) ?></h3><p class="service-card__description"><?= htmlspecialchars($service['description'] ?? '') ?></p></div>
                         </div>
-                        <?php $baseTariff = $baseByService[(int) $service['id']] ?? null; ?>
-                        <?php if ($baseTariff && !empty($featuresByTariff[(int) $baseTariff['id']])): ?>
-                            <?php renderServiceFeatures($featuresByTariff[(int) $baseTariff['id']], 'service-card__features', 2); ?>
-                        <?php endif; ?>
                         <div class="service-card__bottom">
                             <?php if ($service['slug'] === 'other'): ?>
                             <div class="service-card__detail service-card__detail--combined"><span class="service-card__mini-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3a8 8 0 1 0 9 9M5 9h5a2 2 0 0 1 0 4H7m0-4v9m-2-3h6"/><circle cx="17" cy="7" r="5"/><path d="M17 4v3l2 1"/></svg></span><span><small>Цена и срок:</small>по договорённости</span></div>
@@ -318,7 +308,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <div class="service-card__detail"><span class="service-card__mini-icon" aria-hidden="true">₽</span><span><small>Цена:</small>от <?= number_format((int) $service['price'], 0, '', ' ') ?> ₽</span></div>
                             <div class="service-card__detail"><span class="service-card__mini-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg></span><span><small>Срок:</small><?= htmlspecialchars($service['deadline'] ?: 'По договорённости') ?></span></div>
                             <?php endif; ?>
-                            <a class="button service-button" href="tariffs.php#<?= htmlspecialchars($service['slug']) ?>" aria-label="Узнать подробнее: <?= htmlspecialchars($service['name']) ?>"><span class="service-button__desktop">Выбрать услугу</span><span class="service-button__mobile">Выбрать услугу</span><span aria-hidden="true">↗</span></a>
+                            <a class="button service-button" href="tariffs.php#<?= htmlspecialchars($service['slug']) ?>" aria-label="Узнать подробнее: <?= htmlspecialchars($service['name']) ?>"><span class="service-button__desktop">Подробнее</span><span class="service-button__mobile">Узнать подробнее</span><span aria-hidden="true">↗</span></a>
                         </div>
                     </article>
                 <?php endforeach; ?>
@@ -326,6 +316,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
         </section>
 
+        <!-- Временно скрыт блок «Автоматизация бизнеса». Для возвращения уберите обрамляющий HTML-комментарий.
         <section class="work-solutions" aria-labelledby="work-solutions-title">
             <div class="work-solutions__heading">
                 <h2 id="work-solutions-title">Автоматизация <span>бизнеса</span></h2>
@@ -361,6 +352,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
         </section>
 
+        -->
+
         <!-- наши технологии -->
 
         <section class="technologies-section studio-stack" id="technologies" aria-labelledby="stack-title">
@@ -380,7 +373,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="section-heading">
 
                 <h2 id="stack-title">
-                    Наш <span>технологический стек</span>
+                    Наш <span class="stack-title__desktop">технологический стек</span><span class="stack-title__mobile">стек технологий</span>
                 </h2>
 
                 <p>
@@ -469,6 +462,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </section>
 
         <!-- блок cms -->
+        <script src="<?= vegaAssetUrl('technology-stack.js') ?>"></script>
 
         <div class="planet-panels">
         <div class="planet-panels__backdrop" aria-hidden="true"><canvas class="planet-panels__orb"></canvas></div>
@@ -477,7 +471,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="section-heading">
 
                 <h2>
-                    Работаем с <span>популярными CMS</span>
+                    Работаем с <span class="cms-title__desktop">популярными CMS</span><span class="cms-title__mobile">CMS</span>
                 </h2>
 
                 <p>
@@ -632,6 +626,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         </section>
 
+        <script src="<?= vegaAssetUrl('cms-picker.js') ?>"></script>
+
         <!-- наши проекты -->
         <section class="projects-section planet-panel" id="projects" aria-labelledby="projects-title">
           <div class="section-heading"><h2 id="projects-title">Наши <span>проекты</span></h2></div>
@@ -640,7 +636,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <article class="project-card portfolio-card"><a class="portfolio-image" href="portfolio/ramen-404/index.html" aria-label="Открыть демосайт раменной"><img src="portfolio/ramen-404/assets/images/street.webp" alt="Вход в раменную на вечерней улице" loading="lazy"></a><div class="project-content"><span class="project-type">РАМЕННАЯ · ДЕМО</span><h3>Раменная</h3><p>Сайт раменной с интерактивным меню, конструктором рамена, галереей и картой.</p><div class="project-tags"><span>Интерактив</span><span>Анимация</span></div><a class="portfolio-link" href="portfolio/ramen-404/index.html">Открыть <span aria-hidden="true">↗</span></a></div></article>
             <article class="project-card portfolio-card">
               <a class="portfolio-image" href="portfolio/tiho/index.html" aria-label="Открыть демосайт ТИХО">
-                <img src="portfolio/tiho/assets/stars.png" alt="Вязаные подушки-звёзды в тёплом домашнем интерьере — изделия ТИХО" loading="lazy">
+                <img src="portfolio/tiho/assets/stars.webp" alt="Вязаные подушки-звёзды в тёплом домашнем интерьере — изделия ТИХО" loading="lazy">
               </a>
               <div class="project-content">
                 <span class="project-type">МАСТЕРСКАЯ · ДЕМО</span>
@@ -652,6 +648,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </article>
           </div>
         </section>
+        <script src="<?= vegaAssetUrl('projects-carousel.js') ?>"></script>
         </div>
         <!-- контакты -->
 
@@ -660,7 +657,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             id="application">
 
             <div class="contact-alien" data-contact-alien aria-hidden="true">
-                <img class="contact-alien__fallback" src="assets/alien/cursor-video/library/legs-poster.png" alt="" width="300" height="400" loading="lazy">
+                <img class="contact-alien__fallback" src="<?= vegaAssetUrl('assets/alien/cursor-video/library/legs-poster.png') ?>" alt="" width="300" height="400" loading="lazy">
                 <canvas class="contact-alien__canvas" width="300" height="400" hidden></canvas>
             </div>
 
@@ -698,6 +695,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     <div class="contact-item">
 
+                        <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M20 11.5a8 8 0 0 1-8 8 9 9 0 0 1-3.5-.7L4 20l1.2-4.5A9 9 0 0 1 4 11.5a8 8 0 0 1 16 0Z"/></svg><span class="contact-desktop-only">MAX</span></span>
+
+                        <div><span>MAX</span><strong><a href="https://max.ru/u/f9LHodD0cOLkwForbNf0t6vfy3uBvEJ8IpL_G9d5WP1wb0eWrrSpmq0D_0Y" target="_blank" rel="noopener noreferrer">Написать в MAX</a></strong></div>
+
+                    </div>
+
+                    <!-- Контакты Telegram и ВКонтакте временно скрыты. Для возвращения уберите этот комментарий.
+                    <div class="contact-item">
+
                         <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M21 3 17.6 21l-6.1-4.6-3.2 3 .5-5.7L18 6.5 6.6 12 2 10.5Z"/></svg><span class="contact-desktop-only">TG</span></span>
 
                         <div>
@@ -733,6 +739,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     </div>
 
+                    -->
                 </div>
 
 
@@ -850,15 +857,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
 
                     <div class="form-consent">
-                        <input type="checkbox" id="home_personal_data_consent" name="personal_data_consent" value="1" required>
-                        <label for="home_personal_data_consent">Я даю <a href="consent.php" target="_blank">согласие на обработку персональных данных</a>. С <a href="privacy.php" target="_blank">политикой обработки персональных данных</a> ознакомлен.</label>
+                        <input type="checkbox" id="home_spaceweb_consent" name="spaceweb_consent" value="1" required>
+                        <label for="home_spaceweb_consent"><?= str_replace('согласие', '<a href="consent.php" target="_blank" rel="noopener noreferrer">согласие</a>', appEscape(ConsentService::CHECKBOX_TEXT)) ?> <a href="privacy.php" target="_blank" rel="noopener noreferrer">Политика обработки персональных данных</a>.</label>
                     </div>
 
                     <button
                         type="submit"
                         class="contact-submit">
                         Отправить заявку
-                    </button><p class="contact-free-note">Обсуждение проекта бесплатно</p>
+                    </button>
+                    <button type="button" class="contact-submit contact-next" hidden>Продолжить <span aria-hidden="true">→</span></button><p class="contact-free-note">Обсуждение проекта бесплатно</p>
 
                 </form>
 
@@ -903,17 +911,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
 
         </section>
+        <section class="contact-links-section" id="contact-links" aria-labelledby="contact-links-heading">
+            <h2 id="contact-links-heading">Связаться <span>с нами</span></h2>
+            <p class="contact-links-description">Остались вопросы? Выберите удобный способ связи</p>
+        </section>
     </main>
 
     <?php renderFooter(); ?>
-<script src="service-select.js?v=<?= filemtime(__DIR__ . '/service-select.js') ?>"></script>
+<script src="<?= vegaAssetUrl('service-select.js') ?>"></script>
+<script src="<?= vegaAssetUrl('contact-wizard.js') ?>"></script>
 
-<script src="cursor-stars.js?v=native-scroll-1"></script>
-<script src="planet-panels.js?v=25"></script>
-<script src="sphere-code-loop.js?v=canvas-render-2"></script>
-<script src="assets/alien/idle-manifest.js?v=<?= filemtime(__DIR__ . '/assets/alien/idle-manifest.js') ?>" defer></script>
-<script src="contact-alien-idle.js?v=<?= filemtime(__DIR__ . '/contact-alien-idle.js') ?>" defer></script>
-    <script src="assets/js/single-submit.js?v=1" defer></script>
+<script src="<?= vegaAssetUrl('cursor-stars.js') ?>"></script>
+<script src="<?= vegaAssetUrl('planet-panels.js') ?>"></script>
+<script src="<?= vegaAssetUrl('sphere-code-loop.js') ?>"></script>
+<script src="<?= vegaAssetUrl('assets/alien/idle-manifest.js') ?>" defer></script>
+<script src="<?= vegaAssetUrl('contact-alien-idle.js') ?>" defer></script>
+    <script src="<?= vegaAssetUrl('assets/js/single-submit.js') ?>" defer></script>
 </body>
 
 </html>

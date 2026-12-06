@@ -5,6 +5,7 @@ final class RetentionPolicy
 {
     public const LEAD_MONTHS = 6;
     public const CHAT_MONTHS = 3;
+    public const ORDER_ARCHIVE_MONTHS = 36;
     public const STATUSES = [
         'new' => 'Новое обращение', 'discussion' => 'Обсуждение',
         'processing' => 'В работе', 'completed' => 'Выполнен', 'closed' => 'Закрыто без заказа',
@@ -25,6 +26,9 @@ final class RetentionPolicy
 
     public static function orderDeadline(array $order): ?string
     {
+        if ($order['status'] === 'completed' && !empty($order['obligations_completed_at']) && !empty($order['proof_saved_at'])) {
+            return self::addMonths($order['obligations_completed_at'], self::ORDER_ARCHIVE_MONTHS);
+        }
         if (self::protected($order['status'])) return null;
         $deadline = self::addMonths($order['last_contact_at'] ?: $order['created_at'], self::LEAD_MONTHS);
         if ($order['status'] === 'closed' && !empty($order['closed_at'])) {

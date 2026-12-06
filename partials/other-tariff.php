@@ -56,10 +56,10 @@ $otherIcon = static function (string $name): string {
     </div>
     <?php if (is_file(__DIR__ . '/../assets/alien/tariffs/idle-manifest.js')): ?>
         <div class="tariffs-alien" data-contact-alien aria-hidden="true">
-            <img class="contact-alien__fallback" src="assets/alien/tariffs/idle-full-poster.png" width="320" height="326" alt="" loading="lazy" draggable="false">
+            <img class="contact-alien__fallback" src="<?= vegaAssetUrl('assets/alien/tariffs/idle-full-poster.png') ?>" width="320" height="326" alt="" loading="lazy" draggable="false">
             <canvas class="contact-alien__canvas" width="320" height="326" hidden></canvas>
         </div>
     <?php else: ?>
-        <img class="tariffs-alien" src="assets/images/tariffs-alien.png" width="1244" height="1264" alt="" aria-hidden="true" loading="lazy" draggable="false">
+        <img class="tariffs-alien" src="<?= vegaAssetUrl('assets/images/tariffs-alien.png') ?>" width="1244" height="1264" alt="" aria-hidden="true" loading="lazy" draggable="false">
     <?php endif; ?>
 </section>

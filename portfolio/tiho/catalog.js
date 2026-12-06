@@ -3,7 +3,7 @@
 window.TihoCatalog = Object.freeze({
   pouf: {
     title: "Пуф «Изумруд»",
-    image: "assets/pouf.png",
+    image: "assets/pouf.webp",
     category: "decor",
     tag: "Цвет, который меняет комнату",
     description:
@@ -13,7 +13,7 @@ window.TihoCatalog = Object.freeze({
   },
   baskets: {
     title: "Корзины «Карамель»",
-    image: "assets/baskets.png",
+    image: "assets/baskets.webp",
     category: "baskets",
     tag: "Красивый порядок",
     description:
@@ -23,7 +23,7 @@ window.TihoCatalog = Object.freeze({
   },
   lavender: {
     title: "Корзинка «Лаванда»",
-    image: "assets/lavender.png",
+    image: "assets/lavender.webp",
     category: "baskets",
     tag: "Детали с характером",
     description:
@@ -33,7 +33,7 @@ window.TihoCatalog = Object.freeze({
   },
   owl: {
     title: "Корзинка «Совушка»",
-    image: "assets/owl.png",
+    image: "assets/owl.webp",
     category: "baskets",
     tag: "Для самых любимых",
     description:
@@ -43,7 +43,7 @@ window.TihoCatalog = Object.freeze({
   },
   stars: {
     title: "Подушки «Звёзды»",
-    image: "assets/stars.png",
+    image: "assets/stars.webp",
     category: "decor",
     tag: "Обнимают без слов",
     description:
@@ -53,7 +53,7 @@ window.TihoCatalog = Object.freeze({
   },
   boots: {
     title: "Рождественские сапожки",
-    image: "assets/christmas-boots.png",
+    image: "assets/christmas-boots.webp",
     category: "holiday",
     tag: "В ожидании чудес",
     description:
@@ -63,7 +63,7 @@ window.TihoCatalog = Object.freeze({
   },
   christmas: {
     title: "Праздничные корзины",
-    image: "assets/christmas-baskets.png",
+    image: "assets/christmas-baskets.webp",
     category: "holiday",
     description:
       "Корзины со звёздами и праздничные вязаные формы. Чтобы любимые зимние традиции стали ещё уютнее.",

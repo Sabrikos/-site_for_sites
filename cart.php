@@ -3,7 +3,14 @@
 require_once __DIR__ . '/layout.php';
 require_once __DIR__ . '/bd.php';
 require_once __DIR__ . '/services/ServiceCatalog.php';
-$browserTariffs = (new ServiceCatalog($pdo))->browserTariffs();
+require_once __DIR__ . '/services/TariffPresentation.php';
+$catalog = new ServiceCatalog($pdo);
+$browserTariffs = $catalog->browserTariffs();
+// Presentation-only SVG map; cart contents and validation remain unchanged.
+$cartServiceIcons = [];
+foreach ($catalog->tariffs() as $catalogTariff) {
+    $cartServiceIcons[(string) $catalogTariff['id']] = tariffIcon($catalogTariff['service_slug']);
+}
 
 $title = 'Корзина | Vega Studio';
 
@@ -26,18 +33,19 @@ $title = 'Корзина | Vega Studio';
 
     <link
         rel="stylesheet"
-        href="styles.css?v=<?= filemtime(__DIR__ . '/styles.css') ?>">
+        href="<?= vegaAssetUrl('styles.css') ?>">
+    <link rel="stylesheet" href="<?= vegaAssetUrl('cart-mobile.css') ?>">
 
-    <script src="assets/vendor/gsap.min.js?v=3.15.0" defer></script>
-    <script src="assets/vendor/ScrollTrigger.min.js?v=3.15.0" defer></script>
-    <script src="assets/vendor/lenis.min.js?v=1.3.27" defer></script>
-    <script src="assets/vendor/motion.js?v=14.6.0" defer></script>
-    <script src="animation-runtime.js?v=1" defer></script>
+    <script src="<?= vegaAssetUrl('assets/vendor/gsap.min.js') ?>" defer></script>
+    <script src="<?= vegaAssetUrl('assets/vendor/ScrollTrigger.min.js') ?>" defer></script>
+    <script src="<?= vegaAssetUrl('assets/vendor/lenis.min.js') ?>" defer></script>
+    <script src="<?= vegaAssetUrl('assets/vendor/motion.js') ?>" defer></script>
+    <script src="<?= vegaAssetUrl('animation-runtime.js') ?>" defer></script>
 
 
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png?v=cursor-3">
-    <link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon-16x16.png?v=cursor-3">
-    <link rel="apple-touch-icon" href="assets/images/favicon-512.png?v=cursor-3">
+    <link rel="icon" type="image/png" sizes="32x32" href="<?= vegaAssetUrl('assets/images/favicon-32x32.png') ?>">
+    <link rel="icon" type="image/png" sizes="16x16" href="<?= vegaAssetUrl('assets/images/favicon-16x16.png') ?>">
+    <link rel="apple-touch-icon" href="<?= vegaAssetUrl('assets/images/favicon-512.png') ?>">
 </head>
 
 
@@ -49,7 +57,7 @@ $title = 'Корзина | Vega Studio';
      КОРЗИНА
 ========================================= -->
 
-    <main class="cart-page">
+    <main class="cart-page cart-page--basket">
 
 
         <div class="cart-page-title">
@@ -181,7 +189,7 @@ $title = 'Корзина | Vega Studio';
                     href="create-order.php"
                     class="cart-order-button"
                     id="cartOrderButton">
-                    Оформить заявку
+                    Оформить заявку<span class="cart-order-arrow" aria-hidden="true">↗</span>
                 </a>
 
 
@@ -189,17 +197,11 @@ $title = 'Корзина | Vega Studio';
                 <a
                     href="tariffs.php"
                     class="cart-back-button">
-                    Продолжить выбор
+                    <span class="cart-back-arrow" aria-hidden="true">←</span>Продолжить выбор
                 </a>
 
 
 
-                <button
-                    type="button"
-                    class="cart-clear-page"
-                    id="cartClearPage">
-                    Очистить корзину
-                </button>
 
 
             </aside>
@@ -216,8 +218,10 @@ $title = 'Корзина | Vega Studio';
     <?php renderFooter(); ?>
 
     <script>window.VEGA_TARIFFS = <?= json_encode($browserTariffs, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
-    <script src="assets/js/service-cart.js"></script>
+    <script src="<?= vegaAssetUrl('assets/js/service-cart.js') ?>"></script>
     <script>
+        const cartServiceIcons = <?= json_encode($cartServiceIcons, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?>;
+        const cartFallbackIcon = <?= json_encode(tariffIcon('other'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
         let cart = window.VegaCart.read();
 
         window.addEventListener('vega:cart-changed', () => {
@@ -251,9 +255,6 @@ $title = 'Корзина | Vega Studio';
 
         const summaryCount =
             document.getElementById('summaryCount');
-
-        const cartClearPage =
-            document.getElementById('cartClearPage');
 
         const cartOrderButton =
             document.getElementById('cartOrderButton');
@@ -335,6 +336,12 @@ $title = 'Корзина | Vega Studio';
                         'cart-product'
                     );
 
+                    const icon = document.createElement('span');
+                    icon.className = 'cart-product-icon';
+                    icon.setAttribute('aria-hidden', 'true');
+                    // Only the server's fixed SVG set is inserted as markup.
+                    icon.innerHTML = Object.prototype.hasOwnProperty.call(cartServiceIcons, getTariffId(item))
+                        ? cartServiceIcons[getTariffId(item)] : cartFallbackIcon;
 
                     const info = document.createElement('div');
                     info.className = 'cart-product-info';
@@ -362,11 +369,20 @@ $title = 'Корзина | Vega Studio';
                     removeButton.type = 'button';
                     removeButton.className = 'cart-product-remove';
                     removeButton.dataset.id = getTariffId(item);
-                    removeButton.textContent = 'Удалить';
+                    const removeLabel = document.createElement('span');
+                    removeLabel.className = 'cart-remove-label';
+                    removeLabel.textContent = 'Удалить';
+                    const removeIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                    removeIcon.setAttribute('viewBox', '0 0 24 24');
+                    removeIcon.setAttribute('fill', 'none');
+                    removeIcon.setAttribute('aria-hidden', 'true');
+                    removeIcon.classList.add('cart-remove-icon');
+                    removeIcon.innerHTML = '<path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>';
+                    removeButton.append(removeLabel, removeIcon);
                     removeButton.setAttribute('aria-label', `Удалить: ${item.service || 'Услуга'} — ${getTariffName(item) || 'Тариф'}`);
 
                     actions.append(removeButton);
-                    element.append(info, actions);
+                    element.append(icon, info, actions);
 
 
                     cartPageItems.appendChild(
@@ -433,25 +449,6 @@ $title = 'Корзина | Vega Studio';
 
 
         /*
-            ОЧИСТИТЬ ВСЁ
-        */
-
-        cartClearPage.addEventListener(
-            'click',
-            function() {
-
-                cart = [];
-
-                saveCart();
-
-                updateCartPage();
-
-            }
-        );
-
-
-
-        /*
             НЕ ДАЁМ ОФОРМЛЯТЬ
             ПУСТУЮ КОРЗИНУ
         */
@@ -484,7 +481,7 @@ $title = 'Корзина | Vega Studio';
 
     <div class="cart-vega-nebula cart-canis-nebula" id="canis-major-note" role="tooltip" aria-hidden="true">Созвездие Большого Пса — в нём находится самая яркая звезда ночного неба — Сириус.</div>
     <svg class="cart-vega-pointer cart-canis-pointer" aria-hidden="true" focusable="false"><path class="cart-vega-pointer__curve"/><path class="cart-vega-pointer__head"/></svg>
-    <script src="cursor-stars.js?v=canis-major-5"></script>
+    <script src="<?= vegaAssetUrl('cursor-stars.js') ?>"></script>
 </body>
 
 </html>

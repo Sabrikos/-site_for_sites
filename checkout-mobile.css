@@ -1,0 +1,63 @@
+/* This page keeps its original desktop layout. */
+.checkout-page--application :is(.checkout-return, .checkout-title-mobile, .checkout-service-icon),
+.checkout-page--application #checkoutItemsCount { display: none; }
+
+@media (max-width: 600px) {
+    main.checkout-page--application {
+        width: calc(100% - 28px);
+        max-width: 600px;
+        margin: 18px auto 40px;
+        padding: 0;
+        border: 0;
+        background: none !important;
+        box-shadow: none;
+    }
+    main.checkout-page--application .checkout-return { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 12px; color: #bcaee9; font-size: 13px; text-decoration: none; }
+    main.checkout-page--application .checkout-return > span { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid #9d89d055; border-radius: 50%; font-size: 15px; line-height: 1; }
+    main.checkout-page--application .checkout-return:focus-visible { outline: 2px solid #b29afa; outline-offset: 3px; border-radius: 4px; }
+    main.checkout-page--application .cart-page-title { margin-bottom: 24px; }
+    main.checkout-page--application .cart-page-title h1 { margin: 0 0 10px; font-size: 28px; line-height: 1.2; }
+    main.checkout-page--application .cart-page-title p { margin: 0; font-size: 15px; line-height: 1.5; }
+    main.checkout-page--application .cart-page-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    main.checkout-page--application .cart-page-layout > .cart-products {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px;
+        width: auto;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none !important;
+        box-shadow: none;
+    }
+    /* Retain the desktop markup; show its price explanation after the list. */
+    main.checkout-page--application .cart-products-header { display: contents; }
+    main.checkout-page--application .cart-products-header h2 { grid-area: 1 / 1; align-self: center; margin: 0; font-size: 18px; line-height: 1.3; }
+    main.checkout-page--application #checkoutItemsCount { display: block; grid-area: 1 / 2; align-self: center; color: #aaa4c8; font-size: 12px; white-space: nowrap; }
+    main.checkout-page--application .cart-products-header p { grid-area: 3 / 1 / auto / -1; margin: 0; color: #aaa4c8; font-size: 12px; line-height: 1.5; }
+    main.checkout-page--application #orderItems { grid-area: 2 / 1 / auto / -1; gap: 10px; }
+    main.checkout-page--application #orderItems:empty { display: none; }
+    main.checkout-page--application #emptyOrder { grid-area: 2 / 1 / auto / -1; min-height: 0; margin: 0; padding: 24px 8px; }
+    main.checkout-page--application .cart-product { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 76px; padding: 12px 10px; border: 1px solid rgba(123, 130, 255, .65); border-radius: 11px; background: #1c1c38 !important; box-shadow: none; }
+    main.checkout-page--application .checkout-service-icon { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid #9c85e747; border-radius: 10px; color: #c4b1ff; background: #7060c91a; }
+    main.checkout-page--application .checkout-service-icon svg { display: block; width: 24px; height: 24px; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    main.checkout-page--application .cart-product-info { min-width: 0; gap: 4px; }
+    main.checkout-page--application .cart-product-service { color: #eee9ff; font-size: 15px; font-weight: 600; line-height: 1.35; overflow-wrap: normal; word-break: normal; }
+    main.checkout-page--application .cart-product-info h3 { margin: 0; color: #aaa4c8; font-size: 13px; font-weight: 400; line-height: 1.4; overflow-wrap: normal; word-break: normal; }
+    main.checkout-page--application :is(.checkout-edit, .checkout-sky, .checkout-comment, .checkout-title-desktop) { display: none; }
+    main.checkout-page--application .checkout-title-mobile { display: inline; }
+    main.checkout-page--application .cart-page-layout > .contact-form-wrapper { min-width: 0; width: auto; margin: 0; padding: 18px 14px; border: 1px solid rgba(123, 130, 255, .65); border-radius: 10px; background: linear-gradient(135deg, #1a1a3d, #12122c) !important; box-shadow: none; }
+    main.checkout-page--application .cart-summary h2 { margin: 0 0 18px; font-size: 18px; line-height: 1.35; }
+    main.checkout-page--application .form-group { margin-bottom: 16px; }
+    main.checkout-page--application .form-group label { margin-bottom: 7px; font-size: 13px; }
+    main.checkout-page--application .form-group :is(input, select) { width: 100%; max-width: 100%; box-sizing: border-box; min-height: 46px; padding: 11px 12px; border-radius: 8px; font-size: 16px; }
+    main.checkout-page--application .form-group small { display: block; margin-top: 6px; color: #b5accf; font-size: 12px; line-height: 1.5; }
+    main.checkout-page--application .form-consent { gap: 9px; margin-bottom: 16px; font-size: 12px; line-height: 1.5; }
+    main.checkout-page--application .form-consent > span { min-width: 0; }
+    main.checkout-page--application .contact-submit { position: relative; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 44px; border-radius: 10px; box-shadow: none; font-size: 15px; line-height: 1.4; }
+    main.checkout-page--application .contact-submit::after { content: '\2197'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid #c5b5e666; border-radius: 50%; font-size: 15px; font-weight: 400; line-height: 1; }
+    main.checkout-page--application .contact-submit:hover { transform: none; box-shadow: none; }
+    main.checkout-page--application .checkout-free-note { margin-top: 12px; font-size: 12px; }
+}

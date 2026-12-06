@@ -114,6 +114,8 @@ final class OrderService
     private function persist(array $customer, array $items, string $requestToken, string $source, array $consent): array
     {
         $total = null;
+        // Receipt of a contract enquiry is independent of the hosting-consent acceptance time.
+        $receivedAt = gmdate('Y-m-d H:i:s');
         if (!$this->pdo->inTransaction()) $this->pdo->beginTransaction();
         try {
             $existing = $this->pdo->prepare('SELECT id, total FROM orders WHERE request_token = ? LIMIT 1');
@@ -128,7 +130,7 @@ final class OrderService
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
             $order->execute([$customer['name'], $customer['phone'],
                 $customer['comment'] !== '' ? $customer['comment'] : null, $total, 'new', $source, $requestToken,
-                RetentionPolicy::addMonths($consent['accepted_at'], RetentionPolicy::LEAD_MONTHS), $consent['accepted_at']]);
+                RetentionPolicy::addMonths($receivedAt, RetentionPolicy::LEAD_MONTHS), $receivedAt]);
             $orderId = (int) $this->pdo->lastInsertId();
             $item = $this->pdo->prepare('INSERT INTO order_items
                 (order_id, tariff_id, service_name, tariff_name, price) VALUES (?, ?, ?, ?, ?)');

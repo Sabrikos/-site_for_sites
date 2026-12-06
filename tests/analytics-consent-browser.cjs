@@ -1,127 +1,44 @@
-// All pages/API responses are synthetic. Yandex requests are intercepted locally.
-// No production analytics, consent journal writes or visitor records are used.
-const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const fs = require('node:fs');
-const path = require('node:path');
-const assert = require('node:assert/strict');
-const root = path.resolve(__dirname, '..');
-const origin = 'https://vegastud1o.ru';
-const receipt = 'a0000000-0000-4000-8000-000000000001';
-const version = 'synthetic-consent';
-const initial = () => ({choice:null,receipt:null,version,expiresAt:null,csrf:'synthetic',text:'Full consent terms for the synthetic test.'});
+// Fully synthetic HTTP/API/analytics. No real consent journal, Yandex or visitor data.
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'),origin='https://vegastud1o.ru',version='synthetic-v4',DAYS=3*86400000;
+const initial=()=>({choice:null,receipt:null,expiresAt:null,csrf:'test-csrf',version,text:'Выбор действует 3 дня.'});
+const saved=(choice,receipt='a0000000-0000-4000-8000-000000000001')=>({choice,receipt,version,chosenAt:Date.now()-1000,expiresAt:Date.now()-1000+DAYS,pending:false});
+(async()=>{const browser=await chromium.launch({channel:'msedge',headless:true});let checks=0;
+try{async function fixture({local=null,state=initial(),width=1440,fail=false,hold=false,holdPost=false,heavy=false,duplicate=false,basePath='/',reduced=false,clock=false}={}){
+const context=await browser.newContext({viewport:{width,height:900},isMobile:width<600,hasTouch:width<600,reducedMotion:reduced?'reduce':'no-preference'}),page=await context.newPage();
+if(clock)await page.clock.install();const external=[],errors=[],posts=[];let gets=0;let releaseGet,releaseHeavy,releasePost;const getGate=hold?new Promise(r=>releaseGet=r):Promise.resolve(),heavyGate=heavy?new Promise(r=>releaseHeavy=r):Promise.resolve();
+const postGate=holdPost?new Promise(r=>releasePost=r):Promise.resolve();
+page.on('pageerror',e=>errors.push(e.message));await page.addInitScript(()=>{window.__bannerVisibleFrames=0;const observe=new MutationObserver(()=>{const panel=document.querySelector('#analytics-preferences');if(panel&&!panel.hidden)window.__bannerVisibleFrames++;});observe.observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});});
+await context.route('**/*',async route=>{const url=new URL(route.request().url());if(url.origin!==origin){external.push(url.href);return route.fulfill({contentType:'application/javascript',body:'window.__metricStubLoaded=true;window.__ymCalls=[...(window.ym.a||[])].map(a=>Array.from(a));window.ym=function(){window.__ymCalls.push(Array.from(arguments))};document.cookie="_ym_uid=synthetic;path=/";'});}
+if(url.pathname===basePath+'api/analytics-consent.php'){if(fail)return route.fulfill({status:503,json:{error:'synthetic outage'}});if(route.request().method()==='POST'){const input=route.request().postDataJSON();posts.push(input);await postGate;state={...state,choice:input.choice,receipt:input.requestId,expiresAt:Date.now()+DAYS};}else{gets++;await getGate;}return route.fulfill({json:state});}
+if(url.pathname.endsWith('/held-library.js')){await heavyGate;return route.fulfill({contentType:'application/javascript',body:'window.__heavyReady=true'});}
+if(/\/analytics-consent\.(css|js)$/.test(url.pathname))return route.fulfill({contentType:url.pathname.endsWith('.js')?'application/javascript':'text/css',body:fs.readFileSync(path.join(root,path.basename(url.pathname))),'headers':{'Cache-Control':'no-store'}});
+const script=`<script src="${basePath}analytics-consent.js" data-consent-version="${version}" async></script>`;
+return route.fulfill({contentType:'text/html',body:url.pathname===basePath+'seed'?'<!doctype html><body>seed</body>':`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="${basePath}analytics-consent.css">${heavy?'<script defer src="'+basePath+'held-library.js"></script>':''}${script}${duplicate?script:''}<style>body{margin:0}main{min-height:5000px}footer{padding:24px}body>*{position:relative}</style></head><body><main><button id="other">Other action</button></main><footer><a class="analytics-settings-link" data-analytics-settings href="${basePath}privacy.php#analytics-cookies">Настройки cookie</a></footer></body></html>`});});
+await page.goto(origin+basePath+'seed');if(local)await page.evaluate(x=>localStorage.setItem('vegaAnalyticsConsent',JSON.stringify(x)),local);
+await page.goto(origin+basePath+'test',{waitUntil:heavy?'commit':'load'});await page.locator('#analytics-preferences').waitFor({state:'attached'});
+return{page,context,external,errors,posts,releaseGet,releaseHeavy,releasePost,getState:()=>state,setFail:x=>fail=x,gets:()=>gets};}
+const panel=f=>f.page.locator('#analytics-preferences');
+const ready=f=>f.page.waitForFunction(()=>!document.querySelector('[data-choice="accepted"]').disabled);
+const choose=async(f,choice)=>{await f.page.locator('[data-choice="'+choice+'"]').click();await panel(f).waitFor({state:'hidden'});};
+const checkErrors=f=>assert.deepEqual(f.errors,[]);
+for(const width of[1440,390,320]){const f=await fixture({width,hold:true});await panel(f).waitFor({state:'visible'});await f.page.waitForTimeout(300);const before=await panel(f).boundingBox();await f.page.locator('#other').click();await f.page.evaluate(()=>scrollTo(0,4000));await f.page.waitForTimeout(200);assert.equal(await panel(f).isVisible(),true);const after=await panel(f).boundingBox();assert.ok(Math.abs(before.y-after.y)<1);assert.ok(after.x>=0&&after.x+after.width<=width&&after.y+after.height<=900);assert.equal(await f.page.locator('#analytics-settings').count(),0);assert.deepEqual(f.external,[]);f.releaseGet();await ready(f);await choose(f,'rejected');const choice=await f.page.evaluate(()=>JSON.parse(localStorage.vegaAnalyticsConsent));assert.equal(choice.choice,'rejected');assert.equal(choice.expiresAt-choice.chosenAt,DAYS);await f.page.reload();await panel(f).waitFor({state:'attached'});await f.page.waitForTimeout(250);assert.equal(await panel(f).isHidden(),true);assert.equal(await f.page.evaluate(()=>__bannerVisibleFrames),0,'no saved-choice flash');assert.equal(await f.page.evaluate(()=>JSON.parse(localStorage.vegaAnalyticsConsent).expiresAt),choice.expiresAt);await f.page.goto(origin+'/next');await panel(f).waitFor({state:'attached'});assert.equal(await panel(f).isHidden(),true);await f.page.locator('[data-analytics-settings]').click();await panel(f).waitFor({state:'visible'});await f.page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await f.page.waitForTimeout(100);assert.equal(await panel(f).isVisible(),true);assert.equal(await f.page.locator('[data-analytics-settings]').evaluate(e=>getComputedStyle(e).position),'static');assert.deepEqual(f.external,[]);checkErrors(f);await f.context.close();checks++;console.log('PASS first visit / no auto-dismiss / reject / reload / page / footer '+width);}
+for(const choice of['accepted','rejected']){const local=saved(choice),state={...initial(),choice,receipt:local.receipt,expiresAt:local.expiresAt};const f=await fixture({local,state,hold:true});await f.page.waitForTimeout(150);assert.equal(await panel(f).isHidden(),true);assert.equal(await f.page.evaluate(()=>__bannerVisibleFrames),0);assert.deepEqual(f.external,[]);f.releaseGet();if(choice==='accepted')await f.page.waitForFunction(()=>window.__metricStubLoaded);else await f.page.waitForTimeout(100);assert.equal(await panel(f).isHidden(),true);await f.page.reload();await f.page.waitForTimeout(150);assert.equal(await panel(f).isHidden(),true);assert.equal(await f.page.evaluate(()=>__bannerVisibleFrames),0);await f.context.close();checks++;console.log('PASS saved '+choice+' no flash including slow API and return');}
+const f=await fixture();await ready(f);await choose(f,'accepted');await f.page.waitForFunction(()=>window.__metricStubLoaded);assert.equal(f.external.length,1);const local=await f.page.evaluate(()=>JSON.parse(localStorage.vegaAnalyticsConsent));assert.ok(local.expiresAt<=local.chosenAt+DAYS);await f.page.evaluate(()=>{localStorage.setItem('webstartCart','["keep"]');localStorage.setItem('vegaServiceExtras','keep');localStorage.setItem('_ym_uid','remove');sessionStorage.setItem('_ym114096795_ls','remove');document.cookie='PHPSESSID=keep;path=/';document.cookie='vega_analytics_browser=keep;path=/';document.cookie='zz=keep;path=/';document.cookie='gdpr=keep;path=/';});await f.page.locator('[data-analytics-settings]').click();await f.page.locator('[data-choice="rejected"]').click();await f.page.waitForLoadState('load');await f.page.waitForTimeout(400);assert.equal(await panel(f).isHidden(),true);assert.equal(f.external.length,1);const storage=await f.page.evaluate(()=>({cart:localStorage.webstartCart,extras:localStorage.vegaServiceExtras,ym:localStorage.getItem('_ym_uid'),session:sessionStorage.getItem('_ym114096795_ls'),cookies:document.cookie}));assert.equal(storage.cart,'["keep"]');assert.equal(storage.extras,'keep');assert.equal(storage.ym,null);assert.equal(storage.session,null);assert.match(storage.cookies,/PHPSESSID=keep/);assert.match(storage.cookies,/vega_analytics_browser=keep/);assert.match(storage.cookies,/zz=keep/);assert.match(storage.cookies,/gdpr=keep/);assert.doesNotMatch(storage.cookies,/_ym_uid=/);checkErrors(f);await f.context.close();checks++;console.log('PASS accepted activation + footer withdrawal / cookie allowlist / reload');
+for(const kind of['expired','legacy','server-only','forged']){let local=null,state=initial();if(kind==='expired')local={...saved('rejected'),chosenAt:Date.now()-DAYS-2000,expiresAt:Date.now()-1000};if(kind==='legacy')local={choice:'accepted',receipt:'old',version:'old'};if(kind==='server-only')state={...initial(),choice:'rejected',receipt:'old',expiresAt:Date.now()+DAYS};if(kind==='forged')local=saved('accepted');const f=await fixture({local,state});await ready(f);await panel(f).waitFor({state:'visible'});assert.deepEqual(f.external,[]);await f.context.close();checks++;console.log('PASS '+kind+' prompts and cannot activate analytics');}
+const outage=await fixture({fail:true});await choose(outage,'rejected');await outage.page.waitForTimeout(100);await outage.page.reload();await outage.page.waitForTimeout(250);assert.equal(await panel(outage).isHidden(),true);assert.equal(await outage.page.evaluate(()=>JSON.parse(localStorage.vegaAnalyticsConsent).pending),true);assert.deepEqual(outage.external,[]);outage.setFail(false);await outage.page.reload();await outage.page.waitForFunction(()=>JSON.parse(localStorage.vegaAnalyticsConsent).pending===false);assert.equal(await panel(outage).isHidden(),true);assert.equal(outage.posts.length,1);await outage.context.close();checks++;console.log('PASS offline rejection survives reload / deferred receipt does not reopen');
+const expiry=await fixture();await ready(expiry);await expiry.page.clock.install();await choose(expiry,'rejected');await expiry.page.clock.fastForward(DAYS+1000);await panel(expiry).waitFor({state:'visible'});assert.deepEqual(expiry.external,[]);await expiry.context.close();checks++;console.log('PASS open-page three-day expiry');
+const cleared=await fixture();await ready(cleared);await choose(cleared,'rejected');await cleared.page.evaluate(()=>{localStorage.clear();sessionStorage.clear()});await cleared.context.clearCookies();await cleared.page.reload();await ready(cleared);await panel(cleared).waitFor({state:'visible'});await cleared.context.close();checks++;console.log('PASS browser data clearing prompts even if API has old rejection');
+const early=await fixture({heavy:true,duplicate:true});assert.equal(await early.page.evaluate(()=>window.__heavyReady),undefined);await panel(early).waitFor({state:'visible'});assert.equal(await early.page.locator('#analytics-preferences').count(),1);assert.equal(early.gets(),1);early.releaseHeavy();await early.page.waitForLoadState('load');checkErrors(early);await early.context.close();checks++;console.log('PASS independent async mount before held heavy defer / duplicate initialization');
+const nested=await fixture({basePath:'/vega/',width:390,reduced:true});await ready(nested);assert.equal(await nested.page.locator('#analytics-preferences a[href*="privacy.php"]').first().getAttribute('href'),origin+'/vega/privacy.php#analytics-cookies');await choose(nested,'rejected');await nested.context.close();checks++;console.log('PASS subdirectory / reduced motion');
 
-(async () => {
-    const browser = await chromium.launch({headless:true,channel:'msedge'});
-    try {
-        async function fixture({state=initial(), local=null, fail=false, hold=false, width=1440, height=900, basePath='/'}={}) {
-            const context = await browser.newContext({viewport:{width,height}});
-            if (local) await context.addInitScript(value => localStorage.setItem('vegaAnalyticsConsent',JSON.stringify(value)), local);
-            const page = await context.newPage();
-            const external = [], errors = [];
-            page.on('pageerror', error => errors.push(error.message));
-            let release;
-            const gate = hold ? new Promise(resolve => {release=resolve;}) : Promise.resolve();
-            let postStarted = false;
-            await page.route('**/*', async route => {
-                const url = new URL(route.request().url());
-                if (url.hostname !== 'vegastud1o.ru') {
-                    external.push(url.href);
-                    // Stub the script without loading any real third-party code.
-                    return route.fulfill({contentType:'application/javascript',body:'window.__metricStubLoaded=true;'});
-                }
-                if (url.pathname === basePath+'api/analytics-consent.php') {
-                    if (fail) return route.fulfill({status:503,json:{error:'Synthetic outage'}});
-                    if (route.request().method() === 'POST') {
-                        postStarted=true;
-                        await gate;
-                        const input=route.request().postDataJSON();
-                        state={...state,choice:input.choice,receipt,expiresAt:Date.now()+86400000};
-                    }
-                    return route.fulfill({json:state});
-                }
-                if (url.pathname === basePath+'analytics-consent.js' || url.pathname === basePath+'analytics-consent.css') {
-                    return route.fulfill({contentType:url.pathname.endsWith('.js')?'application/javascript':'text/css',body:fs.readFileSync(path.join(root,url.pathname.slice(basePath.length)),'utf8')});
-                }
-                return route.fulfill({contentType:'text/html',body:`<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${basePath}analytics-consent.css"><style>body{margin:0}body>*:not(.stars-canvas){position:relative;z-index:auto!important}main{height:5000px}</style><script defer src="${basePath}analytics-consent.js"></script></head><body><main>Test content</main><footer>Footer</footer></body></html>`});
-            });
-            await page.goto(origin+basePath+'test');
-            await page.locator('#analytics-preferences').waitFor({state:'attached'});
-            return {page,context,external,errors,release,postStarted:()=>postStarted};
-        }
+const ack=await fixture({holdPost:true});await ready(ack);await ack.page.locator('[data-choice="accepted"]').click();await ack.page.waitForTimeout(100);assert.equal(ack.posts.length,1);assert.deepEqual(ack.external,[]);ack.releasePost();await ack.page.waitForFunction(()=>window.__metricStubLoaded===true);await ack.context.close();checks++;console.log('PASS POST acknowledgement gates analytics');
+const cross=await fixture();await ready(cross);await choose(cross,'accepted');await cross.page.waitForFunction(()=>window.__metricStubLoaded);const tab=await cross.context.newPage();await tab.goto(origin+'/seed');await tab.evaluate(({DAYS,version})=>{const t=Date.now();localStorage.setItem('vegaAnalyticsConsent',JSON.stringify({choice:'rejected',version,chosenAt:t,expiresAt:t+DAYS,pending:true,requestId:crypto.randomUUID()}))},{DAYS,version});await cross.page.waitForFunction(()=>window.disableYaCounter114096795===true&&document.querySelector('#vega-metrica-script')===null);assert.equal(cross.external.length,1);await cross.context.close();checks++;console.log('PASS rejection in second tab stops the counter');
+const expiryOutageLocal=saved('rejected'),expiryOutage=await fixture({fail:true,local:expiryOutageLocal,clock:true});await expiryOutage.page.waitForTimeout(100);await expiryOutage.page.clock.fastForward(DAYS+1000);await panel(expiryOutage).waitFor({state:'visible'});assert.deepEqual(expiryOutage.external,[]);await expiryOutage.context.close();checks++;console.log('PASS choice expiry survives API outage');
 
-        for (const width of [1440,390,320]) {
-            const f=await fixture({width,height:850});
-            await f.page.locator('[data-choice="accepted"]').waitFor({state:'visible'});
-            await f.page.waitForFunction(()=>!document.querySelector('[data-choice="accepted"]').disabled);
-            const before=await f.page.locator('#analytics-preferences').boundingBox();
-            await f.page.evaluate(()=>window.scrollTo(0,4000));
-            await f.page.waitForTimeout(150);
-            const after=await f.page.locator('#analytics-preferences').boundingBox();
-            assert.equal(await f.page.locator('#analytics-preferences').evaluate(e=>getComputedStyle(e).position),'fixed');
-            assert.ok(Math.abs(before.y-after.y)<1);
-            assert.ok(after.x>=0 && after.x+after.width<=width && after.y+after.height<=850);
-            assert.ok(after.height < (width>900?140:245), 'compact banner '+JSON.stringify({width,after}));
-            assert.deepEqual(f.external, [], 'idle and scrolling never contact Yandex');
-            await f.page.locator('[data-choice="rejected"]').click();
-            await f.page.locator('#analytics-preferences').waitFor({state:'hidden'});
-            assert.deepEqual(f.external, [], 'reject never contacts Yandex');
-            assert.equal(await f.page.locator('#analytics-settings').evaluate(e=>getComputedStyle(e).position),'fixed');
-            await f.page.locator('#analytics-settings').click();
-            assert.deepEqual(f.external, [], 'reopening preferences does not activate analytics');
-            assert.deepEqual(f.errors, []);
-            await f.context.close();
-            console.log('PASS fixed compact banner, idle/scroll/reject/reopen: '+width+'px');
-        }
-
-        for (const options of [
-            {local:{choice:'accepted',receipt,version}},
-            {fail:true,local:{choice:'accepted',receipt,version}},
-            {state:{...initial(),choice:'accepted',receipt,expiresAt:Date.now()-1000},local:{choice:'accepted',receipt,version}},
-        ]) {
-            const f=await fixture(options);
-            await f.page.waitForTimeout(250);
-            assert.deepEqual(f.external, [], 'local forgery, outage or expired consent must fail closed');
-            await f.context.close();
-        }
-        console.log('PASS forged local consent, API outage and expiry stay disabled');
-
-        const nested=await fixture({basePath:'/vega/'});
-        await nested.page.waitForFunction(()=>!document.querySelector('[data-choice="accepted"]').disabled);
-        assert.equal(await nested.page.locator('#analytics-preferences').evaluate(e=>getComputedStyle(e).position),'fixed');
-        assert.equal(await nested.page.locator('a[href*="privacy.php"]').getAttribute('href'),origin+'/vega/privacy.php#analytics-cookies');
-        await nested.page.locator('[data-choice="rejected"]').click();
-        await nested.page.locator('#analytics-preferences').waitFor({state:'hidden'});
-        assert.deepEqual(nested.external,[]);
-        assert.deepEqual(nested.errors,[]);
-        await nested.context.close();
-        console.log('PASS stylesheet, preferences API and privacy link work from a project subdirectory');
-
-        const f=await fixture({hold:true});
-        await f.page.waitForFunction(()=>!document.querySelector('[data-choice="accepted"]').disabled);
-        await f.page.locator('[data-choice="accepted"]').click();
-        await f.page.waitForTimeout(150);
-        assert.equal(f.postStarted(), true);
-        assert.deepEqual(f.external, [], 'click alone must not start collection before server acknowledgement');
-        f.release();
-        await f.page.waitForFunction(()=>window.__metricStubLoaded===true);
-        assert.equal(f.external.length,1);
-        assert.match(f.external[0], /^https:\/\/mc\.yandex\.ru\/metrika\/tag\.js\?id=114096795$/);
-        assert.deepEqual(f.errors, []);
-        await f.context.close();
-        console.log('PASS only acknowledged explicit consent starts the intercepted counter');
-
-        const prior=await fixture({state:{...initial(),choice:'accepted',receipt,expiresAt:Date.now()+86400000},local:{choice:'accepted',receipt,version}});
-        await prior.page.waitForFunction(()=>window.__metricStubLoaded===true);
-        const requestCount=prior.external.length;
-        await prior.page.evaluate(()=>{
-            localStorage.setItem('vegaAnalyticsConsent',JSON.stringify({choice:'rejected'}));
-            dispatchEvent(new StorageEvent('storage',{key:'vegaAnalyticsConsent'}));
-        });
-        await prior.page.waitForTimeout(200);
-        assert.equal(await prior.page.evaluate(()=>window.disableYaCounter114096795),true);
-        assert.equal(await prior.page.locator('#vega-metrica-script').count(),0);
-        assert.equal(prior.external.length,requestCount);
-        await prior.context.close();
-        console.log('PASS valid prior consent respected; cross-tab rejection stops the counter');
-    } finally { await browser.close(); }
-})().catch(error=>{console.error(error);process.exitCode=1;});
+const failedAccept=await fixture();await ready(failedAccept);failedAccept.setFail(true);await failedAccept.page.locator('[data-choice="accepted"]').click();await failedAccept.page.waitForTimeout(150);assert.equal(await panel(failedAccept).isVisible(),true);assert.deepEqual(failedAccept.external,[]);assert.equal(await failedAccept.page.evaluate(()=>localStorage.getItem('vegaAnalyticsConsent')),null);await failedAccept.context.close();checks++;console.log('PASS failed acceptance remains open and cannot activate analytics');
+const raceLocal=saved('rejected'),race=await fixture({local:raceLocal,state:{...initial(),choice:'rejected',receipt:raceLocal.receipt,expiresAt:raceLocal.expiresAt},hold:true});const raceTab=await race.context.newPage();await raceTab.goto(origin+'/seed');await raceTab.evaluate(({version,DAYS})=>{const t=Date.now();localStorage.setItem('vegaAnalyticsConsent',JSON.stringify({choice:'rejected',version,chosenAt:t,expiresAt:t+DAYS,pending:true,requestId:crypto.randomUUID()}))},{version,DAYS});await race.page.waitForTimeout(80);race.releaseGet();await race.page.waitForFunction(()=>JSON.parse(localStorage.vegaAnalyticsConsent).pending===false);assert.equal(await panel(race).isHidden(),true);assert.deepEqual(race.external,[]);assert.ok(race.gets()>=2);await race.context.close();checks++;console.log('PASS cross-tab change during held GET is revalidated once');
+const reopened=await fixture({holdPost:true});await ready(reopened);await reopened.page.locator('[data-choice="rejected"]').click();await panel(reopened).waitFor({state:'hidden'});await reopened.page.locator('[data-analytics-settings]').click();await panel(reopened).waitFor({state:'visible'});reopened.releasePost();await reopened.page.waitForTimeout(250);assert.equal(await panel(reopened).isVisible(),true);assert.deepEqual(reopened.external,[]);await reopened.context.close();checks++;console.log('PASS late POST does not dismiss preferences reopened from footer');
+console.log('COOKIE BROWSER CHECKS PASS',checks);
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

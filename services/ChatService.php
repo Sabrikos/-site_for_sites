@@ -56,6 +56,9 @@ final class ChatService
         if ($meaningful && in_array($sender, ['user', 'admin'], true)) {
             $this->pdo->prepare("UPDATE chat_conversations c LEFT JOIN orders o ON o.id = c.linked_order_id
                 SET c.last_contact_at = UTC_TIMESTAMP(), c.personal_data_expires_at = CASE
+                WHEN o.status = 'completed' AND o.proof_saved_at IS NOT NULL AND o.obligations_completed_at IS NOT NULL
+                    THEN LEAST(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 3 MONTH), DATE_ADD(o.obligations_completed_at, INTERVAL 3 YEAR),
+                        COALESCE(DATE_ADD(c.closed_at, INTERVAL 30 DAY), '9999-12-31 23:59:59'))
                 WHEN o.id IS NOT NULL AND o.status NOT IN ('new', 'discussion', 'closed') THEN NULL
                 WHEN o.status = 'closed' THEN LEAST(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 3 MONTH), o.personal_data_expires_at)
                 ELSE DATE_ADD(UTC_TIMESTAMP(), INTERVAL 3 MONTH) END WHERE c.id = ?")->execute([$id]);
@@ -258,7 +261,8 @@ final class ChatService
                 if ($status === 'closed') {
                     $this->pdo->prepare("UPDATE chat_conversations c LEFT JOIN orders o ON o.id = c.linked_order_id
                         SET c.personal_data_expires_at = LEAST(c.personal_data_expires_at, DATE_ADD(c.closed_at, INTERVAL 30 DAY))
-                        WHERE c.id = ? AND (o.id IS NULL OR o.status IN ('new', 'discussion', 'closed'))")->execute([$id]);
+                        WHERE c.id = ? AND (o.id IS NULL OR o.status IN ('new', 'discussion', 'closed')
+                            OR (o.status = 'completed' AND o.proof_saved_at IS NOT NULL AND o.obligations_completed_at IS NOT NULL))")->execute([$id]);
                 }
                 $this->clearGeneration($id);
                 $this->pdo->prepare('UPDATE chat_admin_presence SET typing_until = NULL WHERE conversation_id = ?')->execute([$id]);

@@ -18,7 +18,7 @@ $metrics = [
 try {
     $metrics['waiting_chats'] = (int) $pdo->query("SELECT COUNT(*) FROM chat_conversations WHERE status = 'waiting_human'")->fetchColumn();
 } catch (Throwable $error) {
-    appLog('Dashboard chat metric skipped', ['error' => $error->getMessage()]);
+    appLog('Dashboard chat metric skipped', ['type' => get_class($error)]);
 }
 
 ?>

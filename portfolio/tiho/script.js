@@ -181,11 +181,11 @@ $("#order-product").addEventListener("click", () => {
 });
 
 const colorImages = {
-  Лаванда: "assets/basket5.png",
-  Молочный: "assets/basket01.png",
-  Изумруд: "assets/basket2.png",
-  Карамель: "assets/basket3.png",
-  Ягодный: "assets/basket4.png",
+  Лаванда: "assets/basket5.webp",
+  Молочный: "assets/basket01.webp",
+  Изумруд: "assets/basket2.webp",
+  Карамель: "assets/basket3.webp",
+  Ягодный: "assets/basket4.webp",
 };
 $$("[data-color]").forEach((button) =>
   button.addEventListener("click", () => {

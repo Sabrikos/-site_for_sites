@@ -10,6 +10,7 @@ $sections = [
     'faq.php' => 'База знаний',
     'services.php' => 'Услуги',
     'tariffs.php' => 'Тарифы',
+    'destruction.php' => 'Журнал уничтожения',
 ];
 ?>
 <nav class="admin-sidebar" aria-label="Разделы админки">

@@ -70,7 +70,9 @@ final class TelegramService
 		$response = @file_get_contents($url, false, stream_context_create($options));
 		$decoded = is_string($response) ? json_decode($response, true) : null;
 		if (!is_array($decoded) || !($decoded['ok'] ?? false)) {
-			appLog('Telegram request failed', ['method' => $method, 'http_code' => $http_response_header[0] ?? 'unknown']);
+			$statusLine = $http_response_header[0] ?? '';
+			$httpCode = preg_match('/^HTTP\/\S+\s+(\d{3})\b/', $statusLine, $match) ? (int) $match[1] : 0;
+			appLog('Telegram request failed', ['method' => $method, 'http_code' => $httpCode]);
 			return null;
 		}
 		return $decoded;

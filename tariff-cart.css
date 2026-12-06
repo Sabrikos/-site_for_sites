@@ -60,3 +60,18 @@ main.tariffs-page #cart.cart--reference .cart-empty { border-color:#a578cc55; bo
     main.tariffs-page #cart.cart--reference .cart-subtitle { font-size:14px; }
     main.tariffs-page #cart.cart--reference .checkout-button { font-size:18px; }
 }
+/* The transparent touch target grows; the visible button and SVG stay compact. */
+@media (max-width:1100px) and (pointer:coarse) {
+    main.tariffs-page #cart.cart--reference .cart-remove {
+        position:relative; isolation:isolate; justify-self:center; display:grid; place-items:center;
+        width:44px; min-width:44px; height:44px; padding:0; border:0;
+        background:transparent; box-shadow:none;
+    }
+    main.tariffs-page #cart.cart--reference .cart-remove::before {
+        content:''; position:absolute; z-index:-1; width:32px; height:36px; box-sizing:border-box;
+        border:1px solid #9f69cc55; border-radius:11px; background:linear-gradient(135deg,#5b347147,#292039);
+    }
+}
+@media (max-width:420px) and (pointer:coarse) {
+    main.tariffs-page #cart.cart--reference .cart-remove::before { width:30px; }
+}

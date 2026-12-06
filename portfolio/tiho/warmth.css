@@ -13,7 +13,7 @@ h2 em{color:var(--accent)}
 .favorite-toggle{position:relative;padding:8px}.favorite-toggle svg{width:27px;height:27px}.favorite-toggle span{position:absolute;right:-5px;top:0;background:var(--accent);color:var(--paper);border-radius:50%;min-width:20px;height:20px;display:grid;place-items:center;font-size:12px}
 .search-toggle{display:grid;place-items:center;padding:8px;width:42px;height:44px}.search-toggle svg{width:27px;height:27px}
 .hero{grid-template-columns:.83fr 1.17fr;gap:64px;padding-top:28px;padding-bottom:40px;isolation:isolate}
-.hero::before{content:'';position:absolute;z-index:-1;left:-220px;top:-20px;width:470px;height:780px;background:url('assets/botanical-shadow.svg') center/contain no-repeat;opacity:.6;pointer-events:none}
+.hero::before{content:'';position:absolute;z-index:-1;left:-220px;top:-20px;width:470px;height:780px;background:url('assets/botanical-shadow.svg?v=2825e31bb4bf') center/contain no-repeat;opacity:.6;pointer-events:none}
 .hero-copy{padding:20px 0 20px 32px;position:relative}.hero .eyebrow{font-size:14px;letter-spacing:.13em;gap:12px;white-space:nowrap}.small-line{width:22px}
 .hero h1{font-family:var(--serif);font-size:clamp(96px,8.1vw,140px);font-weight:400;letter-spacing:-.06em;line-height:.91;margin-top:30px;margin-bottom:24px;position:relative;z-index:1}
 .hero h1 em,.hero h1 .title-dot{color:var(--accent)}
@@ -33,7 +33,7 @@ h2 em{color:var(--accent)}
 .custom{background:#eeeadf;padding-block:88px}.custom-grid{gap:88px}.custom h2{font-family:var(--serif);font-size:clamp(56px,5.2vw,84px)}.custom h2 em{color:var(--accent)}.custom-copy>p:not(.eyebrow){max-width:440px;font-size:17px}.palette-card{border-radius:28px}.palette-photo{height:450px}.palette-label{border-radius:16px;background:rgba(250,247,240,.95);padding:16px 20px;bottom:20px;left:20px;right:20px}.palette-label em{font-family:var(--serif);font-size:34px}.palette-controls{padding:28px 32px 32px}.swatches button{height:42px;width:42px}.palette-controls p{max-width:360px}
 .process-grid h3{font-family:var(--serif);font-size:30px;letter-spacing:-.02em}.process-grid span{color:var(--accent);font-size:18px}.process-grid p{max-width:360px}.process>.eyebrow{color:var(--muted)}
 .faq h2{font-family:var(--serif)}.faq details{border-color:#d6d2c5}.faq summary{padding-block:25px}.faq summary span{color:var(--accent)}.faq-note{font-size:16px}
-.closing{background:#eeeadf;position:relative;overflow:hidden;padding-block:88px}.closing h2{font-family:var(--serif);font-size:clamp(54px,5.4vw,88px)}.closing::before{content:'';position:absolute;left:-90px;top:0;background:url('assets/botanical-shadow.svg') center/contain no-repeat;width:420px;height:550px;opacity:.5;pointer-events:none}.closing .wrap{position:relative}.closing-flower{color:var(--accent);stroke:var(--accent)}
+.closing{background:#eeeadf;position:relative;overflow:hidden;padding-block:88px}.closing h2{font-family:var(--serif);font-size:clamp(54px,5.4vw,88px)}.closing::before{content:'';position:absolute;left:-90px;top:0;background:url('assets/botanical-shadow.svg?v=2825e31bb4bf') center/contain no-repeat;width:420px;height:550px;opacity:.5;pointer-events:none}.closing .wrap{position:relative}.closing-flower{color:var(--accent);stroke:var(--accent)}
 .footer{padding-block:56px 28px}.footer-top>p{font-family:var(--serif);font-size:30px;line-height:1.2}.footer-bottom{font-size:14px}
 dialog{border-radius:24px}.detail-content h2,.order-dialog h2{font-family:var(--serif);font-size:48px}.product-dialog-grid>img{border-radius:24px 0 0 24px}.order-dialog h2 em{color:var(--accent)}.order-dialog .button{line-height:1.5}.button:hover{background:#45543f}.button:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible{outline-color:var(--accent)}
 @media(min-width:1600px){.hero-copy{padding-left:0}.hero{width:calc(100% - 224px);max-width:1510px;gap:64px;grid-template-columns:.82fr 1.18fr}.handwritten{right:4px;top:180px}.hero-description{max-width:440px}.hero-promises{gap:22px}.hero-visual{height:clamp(720px,44vw,840px)}}
@@ -52,14 +52,14 @@ html.lenis{scroll-behavior:auto!important}
 
 /* The supplied background spans the hero, from the header to the values strip. */
 .hero-scene{position:relative;isolation:isolate;background:var(--paper)}
-.hero-scene::before{content:'';position:absolute;inset:0;z-index:-1;background:url('assets/fon1.png') center center/cover no-repeat;pointer-events:none}
+.hero-scene::before{content:'';position:absolute;inset:0;z-index:-1;background:url('assets/fon1.webp?v=c1cdbae71be8') center center/cover no-repeat;pointer-events:none}
 .hero::before{content:none}
 @media(max-width:760px){.hero-scene::before{background-size:auto 680px;background-position:left -110px top;opacity:.55}}
 .hero-description,.hero-promises{color:#414b3d}
 
 /* Supplied collection backdrop: leaves at the right, fading into the page. */
 .collection-scene{position:relative;isolation:isolate}
-.collection-scene::before{content:'';position:absolute;inset:0 0 auto;height:950px;max-height:100%;z-index:-1;background:url('assets/fon2.png') right top/cover no-repeat;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 60%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 60%,transparent)}
+.collection-scene::before{content:'';position:absolute;inset:0 0 auto;height:950px;max-height:100%;z-index:-1;background:url('assets/fon2.webp?v=5955046aec50') right top/cover no-repeat;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 60%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 60%,transparent)}
 .collection .section-aside{color:#414b3d}
 @media(max-width:760px){.collection-scene::before{height:580px;background-size:auto 480px;background-position:right top;opacity:.6}}
 
@@ -83,7 +83,7 @@ html.lenis{scroll-behavior:auto!important}
 
 
 /* Supplied closing-section photograph; keep the centre clear for the invitation. */
-.closing{background:var(--paper) url('assets/fon03.png') center center/cover no-repeat}
+.closing{background:var(--paper) url('assets/fon03.webp?v=1c4c223bfb29') center center/cover no-repeat}
 .closing::before{content:none}
 @media(max-width:760px){.closing{background-position:50% center}}
 
@@ -123,5 +123,15 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 @media (prefers-reduced-motion: reduce) {
   .round-stamp > .stamp-text {
     animation: none;
+  }
+}
+
+/* Reserve space for the handwritten note instead of laying it over the title. */
+@media (max-width: 380px) {
+  .hero-copy > .handwritten {
+    position: relative;
+    top: auto;
+    right: auto;
+    margin: -50px 0 24px auto;
   }
 }

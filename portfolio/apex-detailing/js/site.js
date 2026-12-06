@@ -1074,14 +1074,14 @@ addEventListener('scroll', () => { if (!scrollPending) { scrollPending = true; r
 updateHeader();
 
 const serviceImages = {
-  polish: ['service-polishing.png', 'Мастер полирует капот графитового Kia полировальной машинкой'],
-  ceramic: ['service-ceramic.png', 'Мастер наносит керамическое покрытие на капот графитового Kia'],
-  ppf: ['service-ppf.png', 'Мастер разглаживает защитную плёнку PPF на капоте Kia Cerato'],
+  polish: ['service-polishing.webp', 'Мастер полирует капот графитового Kia полировальной машинкой'],
+  ceramic: ['service-ceramic.webp', 'Мастер наносит керамическое покрытие на капот графитового Kia'],
+  ppf: ['service-ppf.webp', 'Мастер разглаживает защитную плёнку PPF на капоте Kia Cerato'],
   interior: ['interior.webp', 'Кожаный интерьер с точной строчкой'],
-  dry: ['service-dry-cleaning.png', 'Мастер очищает переднюю панель салона Kia микрофиброй'],
-  glass: ['service-glass.png', 'Мастер наносит защитный состав на лобовое стекло автомобиля'],
-  engine: ['service-engine.png', 'Мастер очищает подкапотное пространство Kia микрофиброй'],
-  complex: ['service-complex.png', 'Средства и инструменты для комплексного ухода на фоне Kia Cerato'],
+  dry: ['service-dry-cleaning.webp', 'Мастер очищает переднюю панель салона Kia микрофиброй'],
+  glass: ['service-glass.webp', 'Мастер наносит защитный состав на лобовое стекло автомобиля'],
+  engine: ['service-engine.webp', 'Мастер очищает подкапотное пространство Kia микрофиброй'],
+  complex: ['service-complex.webp', 'Средства и инструменты для комплексного ухода на фоне Kia Cerato'],
 };
 const rows = [...document.querySelectorAll('.service-row')];
 const visual = document.querySelector('.service-visual');

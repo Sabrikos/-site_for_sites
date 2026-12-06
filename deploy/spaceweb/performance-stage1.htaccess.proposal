@@ -1,0 +1,45 @@
+# PROPOSAL ONLY: merge into the existing public_html/.htaccess after approval.
+# Do not replace Basic Authentication, HTTPS redirects, routing or ErrorDocument.
+# Requires Apache 2.4.10+; nginx may serve static files without invoking Apache.
+
+# Native filters negotiate Accept-Encoding and skip an existing Content-Encoding.
+# An ordered chain avoids two independent compression configurations.
+<IfModule mod_filter.c>
+  <FilesMatch "\.(?:css|js|svg)$">
+    <IfModule mod_brotli.c>
+      <IfModule mod_deflate.c>
+        AddOutputFilterByType BROTLI_COMPRESS;DEFLATE text/css application/javascript text/javascript image/svg+xml
+      </IfModule>
+      <IfModule !mod_deflate.c>
+        AddOutputFilterByType BROTLI_COMPRESS text/css application/javascript text/javascript image/svg+xml
+      </IfModule>
+    </IfModule>
+    <IfModule !mod_brotli.c>
+      <IfModule mod_deflate.c>
+        AddOutputFilterByType DEFLATE text/css application/javascript text/javascript image/svg+xml
+      </IfModule>
+    </IfModule>
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Never cache HTML/PHP/JSON or private application routes publicly.
+  <FilesMatch "\.(?:php|html?|json)$">
+    Header onsuccess unset Cache-Control
+    Header always set Cache-Control "private, no-store, max-age=0"
+  </FilesMatch>
+  <If "%{REQUEST_URI} =~ m#^/(?:admin|api|services|storage|deploy|tests|scripts)(?:/|$)#">
+    Header onsuccess unset Cache-Control
+    Header always set Cache-Control "private, no-store, max-age=0"
+  </If>
+
+  # Only existing successful public static responses. Keep origin private/no-store.
+  # Query versions do NOT justify immutable: old URLs can serve replaced files.
+  <FilesMatch "\.(?:css|js|png|jpe?g|webp|avif|gif|svg|ico|woff2?|ttf|otf|eot|mp4|webm)$">
+    Header onsuccess set Cache-Control "public, max-age=3600, must-revalidate" "expr=%{REQUEST_STATUS} =~ m#^(200|304)$# && -f %{REQUEST_FILENAME} && %{REQUEST_URI} =~ m#^/(?:[^/]+\.(?:css|js)|assets/|portfolio/(?:tiho|apex-detailing|ramen-404)/)# && -z req('Authorization') && -z resp('Set-Cookie') && resp('Cache-Control') !~ m#(?i:private|no-store)#"
+  </FilesMatch>
+
+  # Staging Basic Auth, cookies and errors must never become public cache entries.
+  Header onsuccess set Cache-Control "private, no-store, max-age=0" "expr=-n req('Authorization') || -n resp('Set-Cookie') || %{REQUEST_STATUS} =~ m#^[45]#"
+  Header always set Cache-Control "private, no-store, max-age=0" "expr=-n req('Authorization') || -n resp('Set-Cookie') || %{REQUEST_STATUS} =~ m#^[45]#"
+</IfModule>
