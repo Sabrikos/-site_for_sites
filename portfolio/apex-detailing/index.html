@@ -12,14 +12,14 @@
   <link rel="preload" as="image" href="assets/images/hero-kia-clean.webp" fetchpriority="high">
   <link rel="stylesheet" href="styles.css?v=1ec9158a9896">
   <link rel="stylesheet" href="gallery.css?v=29520d9f730f">
-  <link rel="stylesheet" href="studio.css?v=c1dc1cb32f6d">
-  <script defer src="js/site.js?v=a380d5749e34"></script>
+  <link rel="stylesheet" href="studio.css?v=a9563e7e8546">
+  <script defer src="js/site.js?v=f096db1b4acc"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти к содержанию</a>
   <header class="header" id="header">
     <a class="logo" href="#hero" aria-label="APEX DETAILING — наверх"><span>APEX</span><small>DETAILING STUDIO</small></a>
-    <a class="header-book" href="#calculator">Рассчитать стоимость <span aria-hidden="true">↗</span></a>
+    <a class="header-book" href="#calculator">Рассчитать стоимость <span class="action-arrow" aria-hidden="true">↗</span></a>
     <button class="menu-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span></button>
     <nav class="nav" id="main-nav" aria-label="Основная навигация">
       <a href="#services">Услуги</a><a href="#process">Подход</a><a href="#pricing">Стоимость</a><a href="#contacts">О проекте</a>
@@ -38,7 +38,7 @@
         <p class="eyebrow"><span class="hero-label-cross" aria-hidden="true">+</span> APEX / ДЕТЕЙЛИНГ-СТУДИЯ</p>
         <h1 class="hero-title" id="hero-heading">Детейлинг,<br><span>который видно.</span></h1>
         <p class="hero-description">Полировка, защита кузова и уход за салоном.<br>Работаем с автомобилем до тех пор, пока результат не становится очевидным при любом освещении.</p>
-        <div class="hero-actions"><a class="button button-light magnetic" href="#calculator">Рассчитать стоимость <span aria-hidden="true">↗</span></a></div>
+        <div class="hero-actions"><a class="button button-light magnetic" href="#calculator">Рассчитать стоимость <span class="action-arrow" aria-hidden="true">↗</span></a></div>
       </div>
       <div class="hero-light-reticle" aria-hidden="true"><span>+</span><small>СВЕТ</small></div>
       <div class="hero-comparison" aria-describedby="surface-guidance">
@@ -49,7 +49,7 @@
         <p id="surface-guidance">Проведите светом по кузову. Сравните поверхность до и после обработки.</p>
       </div>
       <div class="hero-side"><span class="cross" aria-hidden="true">+</span><span>ЛАК · СВЕТ · ПОВЕРХНОСТЬ</span></div>
-      <div class="hero-bottom"><span class="light-hint"><i aria-hidden="true"></i> Свет следует за вашим курсором</span><a href="#intro" aria-label="Прокрутить к знакомству со студией">ДАЛЬШЕ — БЛИЖЕ <span aria-hidden="true">↓</span></a></div>
+      <div class="hero-bottom"><span class="light-hint"><i aria-hidden="true"></i> Свет следует за вашим курсором</span><a href="#intro" aria-label="Прокрутить к знакомству со студией">ДАЛЬШЕ — БЛИЖЕ <span class="action-arrow" aria-hidden="true">↓</span></a></div>
     </section>
     <div class="expertise-strip" aria-label="Наши направления"><span>ПОЛИРОВКА КУЗОВА</span><i aria-hidden="true">·</i><span>КЕРАМИКА</span><i aria-hidden="true">·</i><span>ЗАЩИТНАЯ ПЛЁНКА</span><i aria-hidden="true">·</i><span>УХОД ЗА САЛОНОМ</span><i aria-hidden="true">·</i><span>КОНТРОЛЬ ПОД СВЕТОМ</span></div>
 
@@ -69,14 +69,54 @@
       <div class="service-layout">
         <div class="service-visual" data-mode="polish"><img id="service-image" src="assets/images/service-polishing.webp" width="1164" height="1351" loading="lazy" decoding="async" alt="Мастер полирует капот графитового Kia полировальной машинкой"><div class="service-sheen" aria-hidden="true"></div><span class="visual-tag mono">ПОВЕРХНОСТЬ</span><div class="visual-caption"><span>Лак. Вода.<br>Направленный свет.</span><span aria-hidden="true">↗</span></div></div>
         <div class="service-list" role="group" aria-label="Выберите услугу для просмотра">
-          <button class="service-row active" type="button" data-service="polish" aria-expanded="true" aria-controls="service-desc-polish"><span class="service-body"><span class="service-name">Полировка кузова</span><span class="service-desc" id="service-desc-polish">Убираем мелкие царапины и следы неудачных моек. Степень коррекции выбираем по состоянию лака.</span></span><span class="service-arrow" aria-hidden="true">↗</span></button>
-          <button class="service-row" type="button" data-service="ceramic" aria-expanded="false" aria-controls="service-desc-ceramic"><span class="service-body"><span class="service-name">Керамическое покрытие</span><span class="service-desc" id="service-desc-ceramic" hidden>Защитный состав для выразительного блеска, гидрофобного эффекта и более лёгкого ухода.</span></span><span class="service-arrow" aria-hidden="true">↗</span></button>
-          <button class="service-row" type="button" data-service="ppf" aria-expanded="false" aria-controls="service-desc-ppf"><span class="service-body"><span class="service-name">Защитная плёнка PPF</span><span class="service-desc" id="service-desc-ppf" hidden>Прозрачный барьер для зон риска. Сохраняем линии кузова и заводской оттенок.</span></span><span class="service-arrow" aria-hidden="true">↗</span></button>
-          <button class="service-row" type="button" data-service="interior" aria-expanded="false" aria-controls="service-desc-interior"><span class="service-body"><span class="service-name">Детейлинг салона</span><span class="service-desc" id="service-desc-interior" hidden>Деликатный уход за кожей, пластиком и текстилем с вниманием к каждому шву.</span></span><span class="service-arrow" aria-hidden="true">↗</span></button>
-          <button class="service-row" type="button" data-service="dry" aria-expanded="false" aria-controls="service-desc-dry"><span class="service-body"><span class="service-name">Глубокая химчистка</span><span class="service-desc" id="service-desc-dry" hidden>Очищаем сложные загрязнения с учётом материала, затем тщательно просушиваем салон.</span></span><span class="service-arrow" aria-hidden="true">↗</span></button>
-          <button class="service-row" type="button" data-service="glass" aria-expanded="false" aria-controls="service-desc-glass"><span class="service-body"><span class="service-name">Защита стекла</span><span class="service-desc" id="service-desc-glass" hidden>Чистая оптика и водоотталкивающая обработка. Для ясного взгляда на дорогу.</span></span><span class="service-arrow" aria-hidden="true">↗</span></button>
-          <button class="service-row" type="button" data-service="engine" aria-expanded="false" aria-controls="service-desc-engine"><span class="service-body"><span class="service-name">Детейлинг двигателя</span><span class="service-desc" id="service-desc-engine" hidden>Контролируемая очистка подкапотного пространства с защитой чувствительных элементов.</span></span><span class="service-arrow" aria-hidden="true">↗</span></button>
-          <button class="service-row" type="button" data-service="complex" aria-expanded="false" aria-controls="service-desc-complex"><span class="service-body"><span class="service-name">Комплексный уход</span><span class="service-desc" id="service-desc-complex" hidden>Единый план восстановления и защиты. От первого осмотра до финального света.</span></span><span class="service-arrow" aria-hidden="true">↗</span></button>
+          <div class="service-panel">
+            <button class="service-row" type="button" data-service="polish" aria-expanded="true" aria-controls="service-desc-polish">
+              <span class="service-name">Полировка кузова</span><span class="service-arrow" aria-hidden="true"></span>
+            </button>
+            <div class="service-desc" id="service-desc-polish"><p>Убираем мелкие царапины и следы неудачных моек. Степень коррекции выбираем по состоянию лака.</p></div>
+          </div>
+          <div class="service-panel">
+            <button class="service-row" type="button" data-service="ceramic" aria-expanded="false" aria-controls="service-desc-ceramic">
+              <span class="service-name">Керамическое покрытие</span><span class="service-arrow" aria-hidden="true"></span>
+            </button>
+            <div class="service-desc" id="service-desc-ceramic" hidden><p>Защитный состав для выразительного блеска, гидрофобного эффекта и более лёгкого ухода.</p></div>
+          </div>
+          <div class="service-panel">
+            <button class="service-row" type="button" data-service="ppf" aria-expanded="false" aria-controls="service-desc-ppf">
+              <span class="service-name">Защитная плёнка PPF</span><span class="service-arrow" aria-hidden="true"></span>
+            </button>
+            <div class="service-desc" id="service-desc-ppf" hidden><p>Прозрачный барьер для зон риска. Сохраняем линии кузова и заводской оттенок.</p></div>
+          </div>
+          <div class="service-panel">
+            <button class="service-row" type="button" data-service="interior" aria-expanded="false" aria-controls="service-desc-interior">
+              <span class="service-name">Детейлинг салона</span><span class="service-arrow" aria-hidden="true"></span>
+            </button>
+            <div class="service-desc" id="service-desc-interior" hidden><p>Деликатный уход за кожей, пластиком и текстилем с вниманием к каждому шву.</p></div>
+          </div>
+          <div class="service-panel">
+            <button class="service-row" type="button" data-service="dry" aria-expanded="false" aria-controls="service-desc-dry">
+              <span class="service-name">Глубокая химчистка</span><span class="service-arrow" aria-hidden="true"></span>
+            </button>
+            <div class="service-desc" id="service-desc-dry" hidden><p>Очищаем сложные загрязнения с учётом материала, затем тщательно просушиваем салон.</p></div>
+          </div>
+          <div class="service-panel">
+            <button class="service-row" type="button" data-service="glass" aria-expanded="false" aria-controls="service-desc-glass">
+              <span class="service-name">Защита стекла</span><span class="service-arrow" aria-hidden="true"></span>
+            </button>
+            <div class="service-desc" id="service-desc-glass" hidden><p>Чистая оптика и водоотталкивающая обработка. Для ясного взгляда на дорогу.</p></div>
+          </div>
+          <div class="service-panel">
+            <button class="service-row" type="button" data-service="engine" aria-expanded="false" aria-controls="service-desc-engine">
+              <span class="service-name">Детейлинг двигателя</span><span class="service-arrow" aria-hidden="true"></span>
+            </button>
+            <div class="service-desc" id="service-desc-engine" hidden><p>Контролируемая очистка подкапотного пространства с защитой чувствительных элементов.</p></div>
+          </div>
+          <div class="service-panel">
+            <button class="service-row" type="button" data-service="complex" aria-expanded="false" aria-controls="service-desc-complex">
+              <span class="service-name">Комплексный уход</span><span class="service-arrow" aria-hidden="true"></span>
+            </button>
+            <div class="service-desc" id="service-desc-complex" hidden><p>Единый план восстановления и защиты. От первого осмотра до финального света.</p></div>
+          </div>
         </div>
       </div>
     </section>
@@ -86,7 +126,7 @@
       <ol class="process-steps"><li class="reveal"><span>01</span><div><h3>Сначала — понять</h3><p>Изучаем состояние кузова и салона. Обсуждаем ваши ожидания и подбираем план работ.</p></div><small>ОСМОТР</small></li><li class="reveal"><span>02</span><div><h3>Подготовить основу</h3><p>Многоэтапная мойка, удаление битума и металлических вкраплений. Чистота до начала работы.</p></div><small>ПОДГОТОВКА</small></li><li class="reveal"><span>03</span><div><h3>Работа с покрытием</h3><p>Коррекция лакового покрытия и деликатная работа с каждой поверхностью.</p></div><small>ДЕТЕЙЛИНГ</small></li><li class="reveal"><span>04</span><div><h3>Сохранить результат</h3><p>Наносим выбранную защиту: керамическое покрытие, плёнку или составы для интерьера.</p></div><small>ЗАЩИТА</small></li><li class="reveal"><span>05</span><div><h3>Проверить в деталях</h3><p>Контролируем результат под направленным светом. Ни один участок не остаётся без внимания.</p></div><small>КОНТРОЛЬ</small></li><li class="reveal"><span>06</span><div><h3>Показать готовую работу</h3><p>Показываем выполненную работу и объясняем, как сохранить результат в ежедневном уходе.</p></div><small>ВЫДАЧА</small></li></ol>
     </section>
 
-    <section class="pricing section" id="pricing" aria-labelledby="pricing-heading"><div class="section-top"><p class="eyebrow">ВАШ УРОВЕНЬ ЗАЩИТЫ</p><p class="micro-copy">Полировка, защита или полный набор.<br>Демонстрационные цены для стандартного кузова.</p></div><h2 class="section-title reveal" id="pricing-heading">Три набора работ.</h2><div class="packages"><article class="package"><div class="package-top"><span class="mono">ВОССТАНОВЛЕНИЕ</span><span aria-hidden="true">↗</span></div><h3>ESSENTIAL</h3><p>Полировка кузова<br>и уход за салоном.</p><ul><li>Восстановительная полировка</li><li>Детейлинг салона</li><li>Рекомендации по уходу</li></ul><div class="package-price">32 000 <small>₽</small></div><button class="button button-outline" type="button" data-package="essential">Выбрать пакет <span aria-hidden="true">↗</span></button></article><article class="package package-featured"><div class="package-top"><span class="mono">ЗАЩИТА</span><span class="recommended">ВЫБОР APEX</span></div><h3>PROTECT</h3><p>Полировка<br>и керамическое покрытие.</p><ul><li>Восстановительная полировка</li><li>Керамическое покрытие</li><li>Рекомендации по уходу</li></ul><div class="package-price">42 000 <small>₽</small></div><button class="button button-light" type="button" data-package="protect">Выбрать пакет <span aria-hidden="true">↗</span></button></article><article class="package"><div class="package-top"><span class="mono">КОМПЛЕКС</span><span aria-hidden="true">↗</span></div><h3>APEX</h3><p>Кузов, салон<br>и плёнка для передней зоны.</p><ul><li>Полировка + керамика</li><li>PPF для передней зоны риска</li><li>Полный детейлинг салона</li></ul><div class="package-price">121 000 <small>₽</small></div><button class="button button-outline" type="button" data-package="apex">Выбрать пакет <span aria-hidden="true">↗</span></button></article></div></section>
+    <section class="pricing section" id="pricing" aria-labelledby="pricing-heading"><div class="section-top"><p class="eyebrow">ВАШ УРОВЕНЬ ЗАЩИТЫ</p><p class="micro-copy">Полировка, защита или полный набор.<br>Демонстрационные цены для стандартного кузова.</p></div><h2 class="section-title reveal" id="pricing-heading">Три набора работ.</h2><div class="packages"><article class="package"><div class="package-top"><span class="mono">ВОССТАНОВЛЕНИЕ</span><span aria-hidden="true">↗</span></div><h3>ESSENTIAL</h3><p>Полировка кузова<br>и уход за салоном.</p><ul><li>Восстановительная полировка</li><li>Детейлинг салона</li><li>Рекомендации по уходу</li></ul><div class="package-price">32 000 <small>₽</small></div><button class="button button-outline" type="button" data-package="essential">Выбрать пакет <span class="action-arrow" aria-hidden="true">↗</span></button></article><article class="package package-featured"><div class="package-top"><span class="mono">ЗАЩИТА</span><span class="recommended">ВЫБОР APEX</span></div><h3>PROTECT</h3><p>Полировка<br>и керамическое покрытие.</p><ul><li>Восстановительная полировка</li><li>Керамическое покрытие</li><li>Рекомендации по уходу</li></ul><div class="package-price">42 000 <small>₽</small></div><button class="button button-light" type="button" data-package="protect">Выбрать пакет <span class="action-arrow" aria-hidden="true">↗</span></button></article><article class="package"><div class="package-top"><span class="mono">КОМПЛЕКС</span><span aria-hidden="true">↗</span></div><h3>APEX</h3><p>Кузов, салон<br>и плёнка для передней зоны.</p><ul><li>Полировка + керамика</li><li>PPF для передней зоны риска</li><li>Полный детейлинг салона</li></ul><div class="package-price">121 000 <small>₽</small></div><button class="button button-outline" type="button" data-package="apex">Выбрать пакет <span class="action-arrow" aria-hidden="true">↗</span></button></article></div></section>
 
     <section class="calculator section" id="calculator" aria-labelledby="calculator-heading">
       <div class="calculator-title">

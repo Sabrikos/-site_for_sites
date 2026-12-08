@@ -7667,3 +7667,5 @@ body.home-page .contact-links-section .contact-item strong a:hover { text-decora
     :where(a[href], button, summary, [role=button], [role=tab], [role=option]):not(:disabled):not([aria-disabled=true]):active { opacity: .82; }
     :where(a[href], button, summary, [role=button], [role=tab], [role=option]):focus-visible { outline: 2px solid #b9a3ff; outline-offset: 3px; }
 }
+@media (min-width: 901px) { body.home-page .contact-alien { width: 250px; left: calc(25% - 125px); bottom: -80px; } }
+@media (min-width: 601px) and (max-width: 900px) { body.home-page .contact-alien { width: 210px; left: 50%; bottom: -67px; transform: translateX(-50%); } }
