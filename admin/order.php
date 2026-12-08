@@ -8,6 +8,7 @@ require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/../services/PersonalDataService.php';
 require_once __DIR__ . '/../services/OrderLifecycleService.php';
 require_once __DIR__ . '/../services/OrderPricingService.php';
+require_once __DIR__ . '/../services/OrderService.php';
 
 requireAdmin();
 
@@ -72,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'withd
 }
 
 $orderStatement = $pdo->prepare(
-    'SELECT id, customer_name, phone, project_comment, total, status, created_at,
+    'SELECT id, customer_name, phone, contact_method, telegram_username, project_comment, total, status, created_at,
             personal_data_expires_at, personal_data_erased_at, last_contact_at, completed_at, closed_at, price_agreed_at,
             obligations_completed_at, proof_saved_at
      FROM orders
@@ -190,6 +191,10 @@ $consent = $consentStatement->fetch();
                         <h3>Клиент</h3>
                         <p><?= appEscape($order['customer_name']) ?></p>
                         <p><?= appEscape($order['phone']) ?></p>
+                        <?php if ($order['contact_method'] !== null): ?>
+                            <p>Предпочтительный способ связи: <?= appEscape(OrderService::CONTACT_METHODS[$order['contact_method']] ?? 'По телефону') ?></p>
+                            <?php if ($order['contact_method'] === 'telegram' && !empty($order['telegram_username'])): ?><p>Telegram: @<?= appEscape($order['telegram_username']) ?></p><?php endif; ?>
+                        <?php endif; ?>
                         <p>Срок хранения персональных данных: <?= appEscape((string) ($order['personal_data_expires_at'] ?? 'не задан')) ?></p>
                         <?php if ($consent): ?>
                             <p><?= ($consent['purpose_code'] ?? '') === 'hosting_storage' ? 'Согласие на передачу SpaceWeb' : 'Согласие на обработку заявки' ?>: <?= appEscape($consent['consent_version']) ?>, принято <?= appEscape($consent['accepted_at']) ?></p>

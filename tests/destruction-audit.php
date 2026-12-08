@@ -36,7 +36,7 @@ if (!$mysql) {
 foreach (array_filter(array_map('trim',explode(';',$ddl))) as $sql) $pdo->exec($sql);
 $engine = $mysql ? ' ENGINE=InnoDB' : '';
 $pk = $mysql ? 'BIGINT UNSIGNED PRIMARY KEY' : 'INTEGER PRIMARY KEY';
-$pdo->exec("CREATE TABLE orders (id $pk, customer_name VARCHAR(150) NOT NULL DEFAULT '', phone VARCHAR(30) NOT NULL DEFAULT '', project_comment TEXT, status VARCHAR(30) NOT NULL, personal_data_expires_at DATETIME, personal_data_erased_at DATETIME, proof_saved_at DATETIME, obligations_completed_at DATETIME)$engine");
+$pdo->exec("CREATE TABLE orders (id $pk, customer_name VARCHAR(150) NOT NULL DEFAULT '', phone VARCHAR(30) NOT NULL DEFAULT '', contact_method VARCHAR(16) DEFAULT 'phone', telegram_username VARCHAR(32), project_comment TEXT, status VARCHAR(30) NOT NULL, personal_data_expires_at DATETIME, personal_data_erased_at DATETIME, proof_saved_at DATETIME, obligations_completed_at DATETIME)$engine");
 $pdo->exec("CREATE TABLE personal_data_consents (id $pk, purpose_code VARCHAR(64), consent_ended_at DATETIME, retention_until DATETIME, consent_text TEXT)$engine");
 $pdo->exec("CREATE TABLE analytics_consent_events (id $pk, retention_until DATETIME, browser_hash VARCHAR(64), consent_text TEXT)$engine");
 $pdo->exec("CREATE TABLE chat_conversations (id $pk, linked_order_id BIGINT, personal_data_expires_at DATETIME, user_name VARCHAR(150))$engine");
@@ -45,7 +45,7 @@ foreach (['telegram_assignments','chat_admin_reads','chat_admin_presence','chat_
 }
 $pdo->exec("CREATE TABLE telegram_profiles (chat_id BIGINT PRIMARY KEY, username VARCHAR(150))$engine");
 $pdo->exec("INSERT INTO telegram_profiles VALUES (123456789,'PROFILE_MUST_REMAIN')");
-$markers = ['CLIENT_NAME_MARKER','+79990001122','client_marker@example.test','REQUEST_CONTENT_MARKER','CHAT_CONTENT_MARKER'];
+$markers = ['CLIENT_NAME_MARKER','+79990001122','client_marker@example.test','REQUEST_CONTENT_MARKER','CHAT_CONTENT_MARKER','TG_USERNAME_MARKER'];
 $payload = implode(' ',$markers);
 $old='2000-01-01 00:00:00'; $future='2099-01-01 00:00:00';
 function auditCheck(bool $ok,string $label):void {
@@ -65,8 +65,8 @@ function auditTrigger(PDO $p,string $table,string $timing,string $action,string 
 }
 function auditOrder(PDO $p,int $id,string $status='new',bool $expired=true,bool $reviewed=false):void {
     global $old,$future,$markers,$payload;
-    $p->prepare('INSERT INTO orders (id,customer_name,phone,project_comment,status,personal_data_expires_at,proof_saved_at,obligations_completed_at) VALUES (?,?,?,?,?,?,?,?)')
-        ->execute([$id,$markers[0],$markers[1],$payload,$status,$expired?$old:$future,$reviewed?$old:null,$reviewed?$old:null]);
+    $p->prepare('INSERT INTO orders (id,customer_name,phone,project_comment,status,personal_data_expires_at,proof_saved_at,obligations_completed_at,contact_method,telegram_username) VALUES (?,?,?,?,?,?,?,?,?,?)')
+        ->execute([$id,$markers[0],$markers[1],$payload,$status,$expired?$old:$future,$reviewed?$old:null,$reviewed?$old:null,'telegram',$markers[5]]);
 }
 $audit=new DestructionAudit($pdo);
 auditCheck(!method_exists($audit,'recordConfirmed') && !method_exists($audit,'subjectReference'),'no public assertion of success or subject reference');
@@ -77,6 +77,7 @@ auditError(fn()=>$audit->eraseBatch($run,'analytics',501),'bounded batch size');
 auditCheck($audit->eraseBatch($run,'analytics')===0 && auditCount($pdo,'destruction_events')===0,'zero selected records: no event');
 auditOrder($pdo,154); auditOrder($pdo,155,'in_progress'); auditOrder($pdo,156,'new',false); auditOrder($pdo,157,'completed',true,false);
 auditCheck($audit->eraseBatch($run,'order_contacts')===1 && auditCount($pdo,'destruction_events')===2,'real contact/comment erasure: two exact categories');
+auditCheck((int)$pdo->query('SELECT COUNT(*) FROM orders WHERE id=154 AND telegram_username IS NULL AND contact_method IS NULL')->fetchColumn()===1,'Telegram username and contact preference erased with contacts');
 auditCheck((int)$pdo->query('SELECT COUNT(*) FROM orders WHERE id IN (155,156,157) AND personal_data_erased_at IS NULL')->fetchColumn()===3,'active, unexpired, unreviewed orders protected');
 auditCheck($audit->eraseBatch($run,'order_contacts')===0 && auditCount($pdo,'destruction_events')===2,'same run does not duplicate clearing');
 auditOrder($pdo,158,'completed',true,true);

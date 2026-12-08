@@ -206,13 +206,17 @@ main.tariffs-page #other.other-offer .tariffs-alien { display:block; width:33cqw
 }
 
 /* Match the main hero CTA while keeping the cart selection transition. */
+@media (hover: hover), (pointer: fine), (min-width: 1101px) {
 main.tariffs-page :is(#landing,#shop,#revision,#ai,#other) .landing-offer__button:hover {
     background:linear-gradient(135deg,var(--color-accent-light),var(--color-accent-pink)) !important;
     box-shadow:0 0 30px #7b82ff73; transform:translateY(-1px); color:#fff;
+}
 }
 @media (max-width:600px) {
     main.tariffs-page :is(#landing,#shop,#revision,#ai,#other) .landing-offer__button { border-radius:12px; }
 }
 @media (prefers-reduced-motion:reduce) {
-    main.tariffs-page :is(#landing,#shop,#revision,#ai,#other) .landing-offer__button:hover { transform:none; }
+    @media (hover: hover), (pointer: fine), (min-width: 1101px) {
+main.tariffs-page :is(#landing,#shop,#revision,#ai,#other) .landing-offer__button:hover { transform:none; }
+}
 }

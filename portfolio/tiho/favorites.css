@@ -125,8 +125,10 @@
   top: 12px;
   right: 12px;
 }
+@media (hover: hover), (pointer: fine), (min-width: 1101px) {
 .saved-remove:hover {
   background: #e8dfd0;
+}
 }
 .saved-product-copy {
   padding-top: 16px;
@@ -342,9 +344,11 @@
 .detail-favorite[aria-pressed="true"] {
   background: #e8eddc;
 }
+@media (hover: hover), (pointer: fine), (min-width: 1101px) {
 .detail-favorite:hover {
   background: #e8eddc;
   color: var(--green);
+}
 }
 .saved-page .footer {
   border-top: 1px solid var(--line);

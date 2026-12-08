@@ -1,0 +1,197 @@
+/* Contact preferences adapt to the existing desktop and mobile wizards. */
+body.home-page .contact-items .contact-item.contact-telegram-desktop,
+body.home-page .contact-preferences[hidden],
+body.home-page .contact-phone-label-mobile { display: none; }
+
+@media (min-width: 901px) {
+    body.home-page #application .contact-items {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px 18px;
+    }
+    body.home-page #application .contact-item:has(a[href^="tel:"]) { order: 0; }
+    body.home-page #application .contact-item:has(a[href^="mailto:"]) { order: 1; }
+    body.home-page #application .contact-telegram-desktop { display: flex; order: 2; }
+    body.home-page #application .contact-item:has(a[href^="https://max.ru/"]) { order: 3; }
+    body.home-page #application .contact-item strong { font-size: 14px; }
+    body.home-page #application .contact-item .contact-icon { width: 42px; height: 42px; box-sizing: border-box; }
+    body.home-page #application .contact-form-wrapper form { display: block; }
+    body.home-page #application .contact-progress { margin-bottom: 24px; }
+    body.home-page #application .contact-progress__labels {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+        color: #b5accf;
+        font-size: 11px;
+        line-height: 1.4;
+        text-transform: uppercase;
+    }
+    body.home-page #application .contact-progress__labels > :first-child { color: #c1afff; }
+    body.home-page #application .contact-progress__labels:focus { outline: none; }
+    body.home-page #application .contact-progress__bar { display: flex; gap: 5px; }
+    body.home-page #application .contact-progress__bar > span { flex: 1; height: 3px; background: #8973cf40; transition: background-color 240ms ease; }
+    body.home-page #application .contact-progress__bar > :first-child,
+    body.home-page #application .contact-progress.is-last-step .contact-progress__bar > span { background: #a38aff; }
+    body.home-page #application .contact-steps { display: grid; min-width: 0; }
+    body.home-page #application .contact-step {
+        grid-area: 1 / 1;
+        display: flex;
+        flex-direction: column;
+        align-self: stretch;
+        min-width: 0;
+        min-height: 560px;
+        visibility: hidden;
+        opacity: 0;
+        transform: translateX(8px);
+        pointer-events: none;
+        transition: opacity 240ms ease, transform 320ms ease, visibility 0s 320ms;
+    }
+    body.home-page #application .contact-step.is-current { visibility: visible; opacity: 1; transform: none; pointer-events: auto; transition-delay: 0s; }
+    body.home-page #application .contact-step > h3 { display: none; }
+    body.home-page #application .contact-step .form-group { margin-bottom: 20px; min-width: 0; }
+    body.home-page #application .contact-step .form-group input { width: 100%; box-sizing: border-box; }
+    body.home-page #application .contact-person-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    body.home-page #application .contact-preferences { min-width: 0; margin: 0; padding: 0; border: 0; }
+    body.home-page #application .contact-preferences legend { margin-bottom: 12px; padding: 0; color: #c4bce2; font-size: 14px; font-weight: 600; }
+    body.home-page #application .contact-methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    body.home-page #application .contact-method { position: relative; min-width: 0; cursor: pointer; }
+    body.home-page #application .contact-method > input { position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; padding: 0; }
+    body.home-page #application .contact-method > span {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        min-height: 82px;
+        padding: 10px 6px;
+        box-sizing: border-box;
+        border: 1px solid #9c85e747;
+        border-radius: 10px;
+        background: #7060c90a;
+        color: #c4bce2;
+        font-size: 13px;
+        line-height: 1.4;
+        transition: border-color 200ms ease, background-color 200ms ease;
+    }
+    body.home-page #application .contact-method svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    body.home-page #application .contact-method > input:checked + span { border-color: #aa96ff; background: #8973cf26; }
+    body.home-page #application .contact-method > input:focus-visible + span { outline: 2px solid #c1afff; outline-offset: 3px; }
+    /* Reserve the largest contact state, keeping both steps and the alien stable. */
+    body.home-page #application .contact-telegram-field { padding-top: 20px; }
+    body.home-page #application .contact-telegram-field > div { visibility: hidden; opacity: 0; transform: translateY(-5px); transition: opacity 240ms ease, transform 320ms ease, visibility 0s 320ms; }
+    body.home-page #application .contact-telegram-field.is-open > div { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+    body.home-page #application .contact-telegram-field .form-group { margin-bottom: 0; }
+    body.home-page #application .contact-telegram-field small { display: block; margin-top: 8px; color: #b5accf; font-size: 12px; line-height: 1.5; }
+    body.home-page #application .contact-back { display: flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 32px; margin: 0 0 16px; padding: 0; border: 0; border-radius: 6px; background: none; color: #c1afff; font: inherit; font-size: 13px; cursor: pointer; }
+    body.home-page #application .contact-back:focus-visible { outline: 1px solid #b9a3ff; outline-offset: 3px; }
+    body.home-page #application .contact-step > .contact-submit { flex: 0 0 auto; margin-top: auto; min-height: 52px; }
+    body.home-page #application .contact-next { display: flex; align-items: center; justify-content: center; gap: 12px; }
+    body.home-page #application .contact-step-error { margin: 0 0 12px; color: #e6bed5; font-size: 13px; }
+}
+@media (min-width: 901px) and (prefers-reduced-motion: reduce) {
+    body.home-page #application .contact-step,
+    body.home-page #application .contact-progress__bar > span,
+    body.home-page #application .contact-telegram-field > div,
+    body.home-page #application .contact-method > span { transition: none; }
+}
+
+/* Desktop contact cards share the service-card hover and full-card link target. */
+@media (min-width: 901px) {
+    body.home-page #application .contact-items { gap: 12px; grid-auto-rows: 1fr; }
+    body.home-page #application .contact-item {
+        position: relative;
+        isolation: isolate;
+        box-sizing: border-box;
+        min-height: 76px;
+        padding: 12px;
+        border: 1px solid #9c85e747;
+        border-radius: 12px;
+        background: #8973cf0a;
+        transition: transform .25s ease, border-color .3s ease, box-shadow .3s ease;
+    }
+    body.home-page #application .contact-item::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        pointer-events: none;
+        background: radial-gradient(ellipse at 95% 100%, #a17bd51c, transparent 62%), radial-gradient(ellipse at 5% 20%, #7056b51a, transparent 70%);
+        opacity: 0;
+        transition: opacity .35s ease;
+    }
+    body.home-page #application .contact-item strong a { position: static; }
+    body.home-page #application .contact-item strong a::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        border-radius: 12px;
+    }
+    body.home-page #application .contact-item strong a:focus-visible { outline: none; }
+    body.home-page #application .contact-item:has(a:focus-visible) {
+        outline: 1px solid #c6afe6;
+        outline-offset: 3px;
+        border-color: #a68bc966;
+        box-shadow: 0 8px 24px #7956ab18, 0 0 40px #9b76c60a;
+    }
+    body.home-page #application .contact-item:has(a:focus-visible)::before { opacity: 1; }
+}
+@media (min-width: 901px) and (hover: hover) {
+    body.home-page #application .contact-item:hover {
+        transform: translateY(-4px);
+        border-color: #a68bc966;
+        box-shadow: 0 10px 26px #7956ab1c, 0 0 48px #9b76c60e, inset 0 1px 0 #d0b6ed18;
+    }
+    body.home-page #application .contact-item:hover::before { opacity: 1; }
+    body.home-page #application .contact-item strong a:hover { text-decoration: none; }
+}
+@media (min-width: 901px) and (prefers-reduced-motion: reduce) {
+    body.home-page #application .contact-item,
+    body.home-page #application .contact-item::before { transition: none; }
+    body.home-page #application .contact-item:hover { transform: none; }
+}
+
+@media (max-width: 600px) {
+    body.home-page .contact-links-section .contact-items .contact-item.contact-telegram-desktop { display: grid; }
+    body.home-page #application .contact-preferences { min-width: 0; margin: 0; padding: 0; border: 0; }
+    body.home-page #application .contact-preferences legend { margin-bottom: 10px; padding: 0; color: #c4bce2; font-size: 13px; font-weight: 600; line-height: 1.5; }
+    body.home-page #application .contact-methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    body.home-page #application .contact-method { position: relative; min-width: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    body.home-page #application .contact-method > input { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; border: 0; opacity: 0; }
+    body.home-page #application .contact-method > span {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 68px;
+        padding: 10px 4px;
+        box-sizing: border-box;
+        border: 1px solid #9c85e747;
+        border-radius: 8px;
+        background: #7060c90a;
+        color: #c4bce2;
+        font-size: 13px;
+        line-height: 1.35;
+        transition: border-color 200ms ease, background-color 200ms ease;
+    }
+    body.home-page #application .contact-method svg { width: 19px; height: 19px; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    body.home-page #application .contact-method > input:checked + span { border-color: #aa96ff; background: #8973cf26; }
+    body.home-page #application .contact-method > input:focus-visible + span { outline: 2px solid #c1afff; outline-offset: 2px; }
+    body.home-page #application .contact-phone-label-desktop { display: none; }
+    body.home-page #application .contact-phone-label-mobile { display: inline; }
+    /* Both steps share a height; only Telegram expands their common grid row. */
+    body.home-page #application .contact-telegram-field { display: grid; grid-template-rows: 0fr; padding-top: 0; transition: grid-template-rows 320ms ease, padding-top 320ms ease; }
+    body.home-page #application .contact-telegram-field.is-open { grid-template-rows: 1fr; padding-top: 16px; }
+    body.home-page #application .contact-telegram-field > div { min-height: 0; overflow: hidden; visibility: hidden; opacity: 0; transform: translateY(-5px); transition: opacity 240ms ease, transform 320ms ease, visibility 0s 320ms; }
+    body.home-page #application .contact-telegram-field.is-open > div { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+    body.home-page #application .contact-telegram-field .form-group { margin-bottom: 0; }
+    body.home-page #application .contact-telegram-field small { display: block; margin-top: 8px; color: #b5accf; font-size: 11px; line-height: 1.5; }
+}
+@media (max-width: 600px) and (prefers-reduced-motion: reduce) {
+    body.home-page #application .contact-telegram-field,
+    body.home-page #application .contact-telegram-field > div,
+    body.home-page #application .contact-method > span { transition: none; }
+}

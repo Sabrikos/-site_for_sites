@@ -15,6 +15,8 @@ $title = 'Vega Studio';
 $subtitle = 'Продвигаем ваш бизнес в сети';
 $customerName = '';
 $customerPhone = '';
+$contactMethod = 'phone';
+$telegramUsername = '';
 $projectType = '';
 $projectTheme = '';
 $projectUrgency = 'standard';
@@ -32,11 +34,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         http_response_code(422);
         exit('Не удалось отправить заявку.');
     }
-    foreach (['customer_name', 'customer_phone', 'project_type', 'project_theme', 'project_urgency'] as $field) {
+    foreach (['customer_name', 'customer_phone', 'project_type', 'project_theme', 'project_urgency', 'contact_method', 'telegram_username'] as $field) {
         if (isset($_POST[$field]) && !is_string($_POST[$field])) $errors[] = 'Проверьте данные формы.';
     }
     $customerName = trim(is_string($_POST['customer_name'] ?? null) ? $_POST['customer_name'] : '');
     $customerPhone = trim(is_string($_POST['customer_phone'] ?? null) ? $_POST['customer_phone'] : '');
+    $contactMethod = is_string($_POST['contact_method'] ?? null) ? $_POST['contact_method'] : 'phone';
+    $telegramUsername = trim(is_string($_POST['telegram_username'] ?? null) ? $_POST['telegram_username'] : '');
     $projectType = trim(is_string($_POST['project_type'] ?? null) ? $_POST['project_type'] : '');
     $projectTheme = trim(is_string($_POST['project_theme'] ?? null) ? $_POST['project_theme'] : '');
     $projectUrgency = is_string($_POST['project_urgency'] ?? null) ? $_POST['project_urgency'] : 'standard';
@@ -50,6 +54,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     [$customerErrors, $customer] = OrderService::validateCustomer([
         'customer_name' => $customerName,
         'customer_phone' => $customerPhone,
+        'contact_method' => $contactMethod,
+        'telegram_username' => $telegramUsername,
         'project_comment' => trim($projectTheme . (isset($urgencyLabels[$projectUrgency]) ? "\nСроки: " . $urgencyLabels[$projectUrgency] : '')),
     ]);
     $errors = array_merge($errors, $customerErrors);
@@ -112,6 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title><?= $title ?></title>
     <link rel="stylesheet" href="<?= vegaAssetUrl('styles.css') ?>">
     <link rel="stylesheet" href="<?= vegaAssetUrl('home-services.css') ?>">
+    <link rel="stylesheet" href="<?= vegaAssetUrl('contact-desktop.css') ?>">
     <!-- Critical font must be ready before the Hero's first paint. -->
     <script src="<?= vegaAssetUrl('assets/fonts/hero-critical.js') ?>"></script>
 
@@ -693,6 +700,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
 
 
+                    <div class="contact-item contact-telegram-desktop">
+                        <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m21 3-4 18-6-5-3 3 1-6 8-7-11 6-4-2Z"/></svg></span>
+                        <div><span>Telegram</span><strong><a href="https://t.me/Ve9aStudio" target="_blank" rel="noopener noreferrer">Написать в Telegram</a></strong></div>
+                    </div>
+
                     <div class="contact-item">
 
                         <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M20 11.5a8 8 0 0 1-8 8 9 9 0 0 1-3.5-.7L4 20l1.2-4.5A9 9 0 0 1 4 11.5a8 8 0 0 1 16 0Z"/></svg><span class="contact-desktop-only">MAX</span></span>
@@ -701,7 +713,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     </div>
 
-                    <!-- Контакты Telegram и ВКонтакте временно скрыты. Для возвращения уберите этот комментарий.
+                    <!-- Старые контакты Telegram и ВКонтакте временно скрыты.
                     <div class="contact-item">
 
                         <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M21 3 17.6 21l-6.1-4.6-3.2 3 .5-5.7L18 6.5 6.6 12 2 10.5Z"/></svg><span class="contact-desktop-only">TG</span></span>
@@ -855,6 +867,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </select>
                         <small>Возможную доплату за срочность согласуем после обсуждения.</small>
                     </div>
+
+                    <fieldset class="contact-preferences" hidden disabled>
+                        <legend>Как с вами удобнее связаться?</legend>
+                        <div class="contact-methods">
+                            <label class="contact-method"><input type="radio" name="contact_method" value="telegram" <?= $contactMethod === 'telegram' ? 'checked' : '' ?>><span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m21 3-4 18-6-5-3 3 1-6 8-7-11 6-4-2Z"/></svg>Telegram</span></label>
+                            <label class="contact-method"><input type="radio" name="contact_method" value="max" <?= $contactMethod === 'max' ? 'checked' : '' ?>><span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8 9 9 0 0 1-3.5-.7L4 20l1.2-4.5A9 9 0 0 1 4 11.5a8 8 0 0 1 16 0Z"/></svg>MAX</span></label>
+                            <label class="contact-method"><input type="radio" name="contact_method" value="phone" <?= !in_array($contactMethod, ['max', 'telegram'], true) ? 'checked' : '' ?>><span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 3 3 5-2 2c1 3 3 5 6 6l2-2 5 3-1 4C10 22 2 14 3 4Z"/></svg><span class="contact-phone-label-desktop">По телефону</span><span class="contact-phone-label-mobile">Телефон</span></span></label>
+                        </div>
+                        <div class="contact-telegram-field" aria-hidden="true">
+                            <div><div class="form-group">
+                                <label for="home_telegram_username">Имя пользователя в Telegram</label>
+                                <input type="text" id="home_telegram_username" name="telegram_username" placeholder="@Имя пользователя" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="home-telegram-help" maxlength="33" value="<?= appEscape($telegramUsername) ?>" disabled>
+                                <small id="home-telegram-help"><em>Имя пользователя можно найти в профиле Telegram</em></small>
+                            </div></div>
+                        </div>
+                    </fieldset>
 
                     <div class="form-consent">
                         <input type="checkbox" id="home_spaceweb_consent" name="spaceweb_consent" value="1" required>

@@ -89,9 +89,13 @@
   outline:2px solid var(--inspection-accent);
   outline-offset:4px
 }
-.inspection-close:hover,.inspection-prev:hover,.inspection-next:hover {
+@media (hover: hover), (pointer: fine), (min-width: 1101px) {
+.inspection-close:hover,
+.inspection-prev:hover,
+.inspection-next:hover {
   background:#24313b;
   border-color:var(--inspection-accent)
+}
 }
 .inspection-body {
   display:grid;
@@ -155,9 +159,15 @@
   color:var(--inspection-accent);
   font:12px Arial,Helvetica,sans-serif
 }
-.inspection-zoom:hover,.inspection-zoom[aria-pressed=true] {
+.inspection-zoom[aria-pressed=true] {
   border-color:var(--inspection-accent);
   background:#1d2c38
+}
+@media (hover: hover), (pointer: fine), (min-width: 1101px) {
+.inspection-zoom:hover {
+  border-color:var(--inspection-accent);
+  background:#1d2c38
+}
 }
 .inspection-image-error {
   grid-area:1/1;
@@ -241,8 +251,10 @@
   color:var(--inspection-accent);
   transition:transform .2s
 }
+@media (hover: hover), (pointer: fine), (min-width: 1101px) {
 .inspection-cta:hover span {
   transform:translate(2px,-2px)
+}
 }
 .inspection-footer {
   padding:20px 30px 24px;
@@ -298,9 +310,11 @@
   line-height:1.4;
   overflow-wrap:anywhere
 }
+@media (hover: hover), (pointer: fine), (min-width: 1101px) {
 .inspection-thumbnail:hover {
   border-color:#7d95a7;
   color:var(--inspection-text)
+}
 }
 .inspection-thumbnail[aria-pressed=true] {
   border-color:var(--inspection-accent);
@@ -541,7 +555,9 @@
     animation:none!important;
     scroll-behavior:auto!important
   }
-  .inspection-cta:hover span {
+  @media (hover: hover), (pointer: fine), (min-width: 1101px) {
+.inspection-cta:hover span {
     transform:none
   }
+}
 }

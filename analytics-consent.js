@@ -10,6 +10,7 @@
     const assetBase = new URL('.', source?.src || document.baseURI);
     const endpoint = new URL('api/analytics-consent.php', assetBase).href;
     const privacyUrl = new URL('privacy.php#analytics-cookies', assetBase).href;
+    const cookiesUrl = new URL('cookies.php', assetBase).href;
     const production = ['vegastud1o.ru', 'www.vegastud1o.ru'].includes(location.hostname);
     let serverState = null;
     let running = false;
@@ -132,12 +133,11 @@
         <div class="analytics-consent__copy">
             <h2 id="analytics-heading">Cookie и аналитика</h2>
             <p>С вашего разрешения Яндекс Метрика поможет улучшать сайт. Без согласия аналитика не работает.</p>
-            <details class="analytics-consent__details">
-                <summary>Подробнее о данных и сроках</summary>
-                <p class="analytics-consent__text">Согласие или отказ сохраняются на 3 дня. Выбор можно изменить в подвале сайта.</p>
+            <p class="analytics-consent__links">
+                <a href="${cookiesUrl}" target="_blank" rel="noopener noreferrer">О cookie и согласии на аналитику</a>
+                ·
                 <a href="${privacyUrl}" target="_blank" rel="noopener noreferrer">Политика обработки данных</a>
-                · <a href="https://yandex.ru/legal/confidential/" target="_blank" rel="noopener noreferrer">Условия Яндекса</a>
-            </details>
+            </p>
         </div>
         <div class="analytics-consent__actions">
             <button type="button" data-choice="accepted" disabled>Согласиться</button>
@@ -194,7 +194,6 @@
 
     function applyState(state) {
         serverState = state;
-        panel.querySelector('.analytics-consent__text').textContent = state.text;
         accept.disabled = busy || (!!consentVersion && state.version !== consentVersion);
         let local = storedChoice();
         const accepted = local?.choice === 'accepted' && !local.pending &&

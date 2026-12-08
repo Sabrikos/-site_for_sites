@@ -2,12 +2,12 @@
     "algorithm": "sha256-12",
     "files": {
         "analytics-consent.css": {
-            "version": "49ea08d48f73",
-            "bytes": 2980
+            "version": "2e1414e1dbf8",
+            "bytes": 3191
         },
         "analytics-consent.js": {
-            "version": "67daa7649649",
-            "bytes": 16958
+            "version": "4ef3bf90dbbf",
+            "bytes": 16658
         },
         "animation-runtime.js": {
             "version": "67f9fa9b4ffe",
@@ -102,16 +102,16 @@
             "bytes": 172451
         },
         "cart-mobile.css": {
-            "version": "c294333ccc3c",
-            "bytes": 6347
+            "version": "00f851643e3a",
+            "bytes": 6539
         },
         "cart-store.js": {
             "version": "c47259e54b03",
             "bytes": 2648
         },
         "checkout-mobile.css": {
-            "version": "ebad94d6ba6e",
-            "bytes": 5961
+            "version": "85072dd9a657",
+            "bytes": 6025
         },
         "cms-picker.js": {
             "version": "9e8c51bcb5d4",
@@ -121,25 +121,29 @@
             "version": "5b1ecfc84e0b",
             "bytes": 3234
         },
+        "contact-desktop.css": {
+            "version": "cd3d45c96061",
+            "bytes": 12062
+        },
         "contact-wizard.js": {
-            "version": "8036e8920fe8",
-            "bytes": 8864
+            "version": "f50a0c7f97a5",
+            "bytes": 11366
         },
         "cursor-stars.js": {
             "version": "8876479a29fd",
             "bytes": 21736
         },
         "error-page.css": {
-            "version": "629cfb09fced",
-            "bytes": 3577
+            "version": "5d8e85a081e7",
+            "bytes": 4304
         },
         "home-services.css": {
-            "version": "a6db7786b898",
-            "bytes": 1413
+            "version": "06e2a9f6c973",
+            "bytes": 1541
         },
         "landing-offer.css": {
-            "version": "bd7d48e1b2ae",
-            "bytes": 20490
+            "version": "436f23e76d56",
+            "bytes": 20618
         },
         "mobile-navigation.js": {
             "version": "d60d8852c0b8",
@@ -150,20 +154,20 @@
             "bytes": 14249
         },
         "portfolio/apex-detailing/gallery.css": {
-            "version": "5cef83a8cff8",
-            "bytes": 11612
+            "version": "29520d9f730f",
+            "bytes": 12003
         },
         "portfolio/apex-detailing/js/site.js": {
             "version": "a380d5749e34",
             "bytes": 51699
         },
         "portfolio/apex-detailing/studio.css": {
-            "version": "925e515b79f8",
-            "bytes": 27631
+            "version": "c1dc1cb32f6d",
+            "bytes": 27951
         },
         "portfolio/apex-detailing/styles.css": {
-            "version": "55cf2eaf4071",
-            "bytes": 43487
+            "version": "1ec9158a9896",
+            "bytes": 44726
         },
         "portfolio/ramen-404/chef.css": {
             "version": "fe8e205754d3",
@@ -174,8 +178,8 @@
             "bytes": 86880
         },
         "portfolio/ramen-404/styles.css": {
-            "version": "267b14b1e5d8",
-            "bytes": 62920
+            "version": "0dbc811c3024",
+            "bytes": 64631
         },
         "portfolio/tiho/animations.js": {
             "version": "070f55b3621b",
@@ -258,16 +262,16 @@
             "bytes": 3789
         },
         "portfolio/tiho/favorites.css": {
-            "version": "94a4b74a85ea",
-            "bytes": 8756
+            "version": "6e18472bc3f4",
+            "bytes": 8884
         },
         "portfolio/tiho/favorites.js": {
             "version": "61d15d7845f8",
             "bytes": 6473
         },
         "portfolio/tiho/redesign.css": {
-            "version": "2db8c3fed77a",
-            "bytes": 18078
+            "version": "90f963446dca",
+            "bytes": 18143
         },
         "portfolio/tiho/saved-items.js": {
             "version": "48a218b85b59",
@@ -278,12 +282,12 @@
             "bytes": 10245
         },
         "portfolio/tiho/style.css": {
-            "version": "f85ec44febb3",
-            "bytes": 24732
+            "version": "0147ac0694f2",
+            "bytes": 25786
         },
         "portfolio/tiho/warmth.css": {
-            "version": "8e7f2f842368",
-            "bytes": 24764
+            "version": "d09aa1deaa81",
+            "bytes": 24894
         },
         "projects-carousel.js": {
             "version": "48531045d068",
@@ -298,8 +302,8 @@
             "bytes": 21583
         },
         "styles.css": {
-            "version": "37b8d9cd1ca1",
-            "bytes": 242878
+            "version": "1b40be1fe9a7",
+            "bytes": 248189
         },
         "tariff-cart.css": {
             "version": "a947a1808da5",

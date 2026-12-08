@@ -1,0 +1,138 @@
+const assert = require('node:assert/strict');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const origin = process.env.VEGA_CONTACT_TEST_URL;
+assert.equal(origin, 'http://127.0.0.1:8127', 'Dedicated SQLite/stubbed-notification fixture only');
+(async () => {
+    const browser = await chromium.launch({headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE});
+    const errors = [];
+    let checks = 0;
+    const check = (condition, label) => { assert.ok(condition, label); checks++; };
+    async function open(width) {
+        const page = await browser.newPage({viewport: {width, height: 1000}, isMobile: width <= 600, hasTouch: width <= 600});
+        page.on('pageerror', e => errors.push(e.message));
+        await page.route('**/*', async route => {
+            const url = new URL(route.request().url());
+            if (url.origin !== origin) return route.abort();
+            if (url.pathname.startsWith('/api/')) return route.fulfill({contentType:'application/json',body:JSON.stringify({choice:'rejected',receipt:'synthetic',expiresAt:Date.now()+86400000,version:'2026-12-04-v4',text:'',csrf:'fixture'})});
+            return route.continue();
+        });
+        const response = await page.goto(origin + '/home.php', {waitUntil:'domcontentloaded'});
+        check(response.status() === 200, 'Fixture page loads');
+        await page.evaluate(() => document.fonts.ready);
+        return page;
+    }
+    try {
+        const fixtureResponse = await browser.newContext();
+        const initialOrders = await (await fixtureResponse.request.get(origin+'/_fixture/orders')).json();
+        assert.ok(Array.isArray(initialOrders), 'Dedicated fixture endpoint required');
+        await fixtureResponse.close();
+        for (const width of [320,360,375,390,393,412,414,430]) {
+            const page = await open(width); let posts = 0;
+            page.on('request', r => { if (r.method()==='POST' && new URL(r.url()).pathname==='/home.php') posts++; });
+            check(await page.locator('#contact-links .contact-item:visible').count() === 4, 'Four mobile contacts');
+            check(await page.locator('#contact-links a[href="https://t.me/Ve9aStudio"]').isVisible(), 'Mobile work Telegram link');
+            await page.locator('#project_theme').fill('Synthetic mobile task');
+            await page.locator('.contact-next').click();
+            check(await page.locator('#customer_name').isVisible() && posts === 0, 'Mobile second step without POST');
+            check(await page.locator('[name=contact_method][value=phone]').isChecked(), 'Mobile default phone');
+            const height = await page.locator('#application .contact-form-wrapper').evaluate(e=>e.getBoundingClientRect().height);
+            await page.locator('.contact-back').click();
+            check(Math.abs(height-await page.locator('#application .contact-form-wrapper').evaluate(e=>e.getBoundingClientRect().height))<1, 'First mobile step matches compact contact height');
+            await page.locator('.contact-next').click();
+            await page.locator('.contact-method').filter({has:page.locator('input[value=telegram]')}).tap();
+            await page.waitForTimeout(350);
+            check(await page.locator('#home_telegram_username').isVisible() && await page.locator('#home_telegram_username').evaluate(e=>e.required), 'Mobile Telegram visible and required');
+            const telegramHeight = await page.locator('#application .contact-form-wrapper').evaluate(e=>e.getBoundingClientRect().height);
+            check(telegramHeight > height + 60, 'Mobile Telegram expands the form without a reserved gap');
+            await page.locator('#customer_name').fill('Synthetic visitor');
+            await page.locator('#customer_phone').fill('+70000000000');
+            await page.locator('button.contact-submit[type=submit]').click();
+            check(posts === 0, 'Missing mobile username blocked');
+            await page.locator('#home_telegram_username').fill('123456789');
+            await page.locator('button.contact-submit[type=submit]').click();
+            check(posts === 0, 'Numeric ID is not a username');
+            await page.locator('#home_telegram_username').fill('@Synthetic_User');
+            await page.locator('.contact-method').filter({has:page.locator('input[value=max]')}).tap();
+            await page.waitForTimeout(350);
+            check(await page.locator('#home_telegram_username').isDisabled() && await page.locator('#home_telegram_username').isHidden(), 'Mobile MAX hides Telegram without validation');
+            check(!await page.locator('#home_telegram_username').evaluate(e=>e.required), 'Hidden username not required');
+            check(Math.abs(height-await page.locator('#application .contact-form-wrapper').evaluate(e=>e.getBoundingClientRect().height))<1, 'Mobile MAX restores compact height');
+            await page.locator('.contact-method').filter({has:page.locator('input[value=telegram]')}).tap();
+            await page.waitForTimeout(350);
+            check(await page.locator('#home_telegram_username').inputValue() === '@Synthetic_User', 'Mobile username retained');
+            await page.locator('.contact-back').click();
+            check(await page.locator('#project_theme').inputValue() === 'Synthetic mobile task', 'Mobile input retained');
+            check(Math.abs(telegramHeight-await page.locator('#application .contact-form-wrapper').evaluate(e=>e.getBoundingClientRect().height))<1, 'First mobile step matches expanded contact height');
+            await page.locator('.contact-next').click();
+            check(await page.locator('#home_telegram_username').inputValue() === '@Synthetic_User', 'Mobile username retained across steps');
+            check(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),'No mobile horizontal overflow');
+            const sizes=await page.locator('.contact-method > span').evaluateAll(nodes=>nodes.map(e=>{const r=e.getBoundingClientRect();return[r.width,r.height]}));
+            check(sizes.every(r=>Math.abs(r[0]-sizes[0][0])<1 && Math.abs(r[1]-sizes[0][1])<1 && r[1]>=44), 'Equal mobile touch targets');
+            await page.setViewportSize({width,height:430});
+            check(await page.locator('button.contact-submit[type=submit]').isVisible() && await page.locator('.contact-back').isVisible(), 'Short viewport remains scrollable');
+            await page.close();
+            console.log('PASS mobile Telegram: '+width+'px');
+        }
+        for (const width of [601,900]) {
+            const p = await open(width);
+            check(await p.locator('.contact-progress').count() === 0 && await p.locator('.contact-preferences').isHidden(), 'Tablet scenario unchanged');
+            await p.close();
+        }
+        for (const width of [901,1024,1280,1440]) {
+            const page = await open(width); let posts = 0;
+            page.on('request', r => { if (r.method()==='POST' && new URL(r.url()).pathname==='/home.php') posts++; });
+            check(await page.locator('#application .contact-item:visible').count() === 4, 'Desktop contacts 2x2');
+            check(await page.locator('a[href="https://t.me/Ve9aStudio"]').count() === 1, 'Correct work Telegram URL');
+            const startHeight = await page.locator('#application').evaluate(e=>e.getBoundingClientRect().height);
+            await page.locator('.contact-next').click();
+            check(await page.locator('#project_theme').isVisible() && posts === 0, 'Empty project blocked without POST');
+            await page.locator('#project_theme').fill('Synthetic desktop project');
+            await page.locator('.contact-next').click();
+            check(await page.locator('#customer_name').isVisible() && posts === 0, 'Step one never submits');
+            check(await page.locator('[name=contact_method][value=phone]').isChecked(), 'Phone is default');
+            const row = await page.locator('.contact-person-row .form-group').evaluateAll(nodes=>nodes.map(e=>e.getBoundingClientRect().top));
+            check(Math.abs(row[0]-row[1]) < 1, 'Name and phone share a row');
+            await page.locator('[name=contact_method][value=telegram]').check();
+            await page.waitForTimeout(350);
+            check(await page.locator('#home_telegram_username').isVisible() && await page.locator('#home_telegram_username').isEnabled(), 'Telegram field appears');
+            await page.locator('#customer_name').fill('Synthetic visitor');
+            await page.locator('#customer_phone').fill('+70000000000');
+            await page.locator('.contact-submit[type=submit]').click();
+            check(posts === 0, 'Missing username blocks submission');
+            await page.locator('#home_telegram_username').fill('@Synthetic_User');
+            await page.locator('[name=contact_method][value=max]').check();
+            await page.waitForTimeout(350);
+            check(await page.locator('#home_telegram_username').isDisabled() && await page.locator('#home_telegram_username').isHidden(), 'MAX hides and disables username');
+            await page.locator('[name=contact_method][value=telegram]').check();
+            check(await page.locator('#home_telegram_username').inputValue() === '@Synthetic_User', 'Telegram value preserved');
+            await page.locator('.contact-back').click();
+            check(await page.locator('#project_theme').inputValue() === 'Synthetic desktop project', 'Project preserved on Back');
+            await page.locator('.contact-next').click();
+            const endHeight = await page.locator('#application').evaluate(e=>e.getBoundingClientRect().height);
+            check(Math.abs(startHeight-endHeight)<1,'Section and alien anchor stable across all states');
+            check(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),'No page overflow');
+            await page.close();
+            console.log('PASS desktop wizard: '+width+'px');
+        }
+        const page = await open(390);
+        await page.locator('#project_theme').fill('Synthetic HTTP enquiry');
+        await page.locator('.contact-next').click();
+        await page.locator('#customer_name').fill('Synthetic visitor');
+        await page.locator('#customer_phone').fill('+70000000000');
+        await page.locator('[name=contact_method][value=telegram]').check();
+        await page.locator('#home_telegram_username').fill('@Synthetic_User');
+        await page.locator('#home_spaceweb_consent').check();
+        await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),page.locator('.contact-submit[type=submit]').click()]);
+        check(await page.locator('.success').isVisible(),'Real HTTP form submission succeeds in isolated SQLite');
+        const rows = await (await page.request.get(origin+'/_fixture/orders')).json();
+        const savedOrder = rows.find(row=>!initialOrders.some(old=>old.id===row.id));
+        check(rows.length===initialOrders.length+1 && savedOrder?.contact_method==='telegram' && savedOrder?.telegram_username==='Synthetic_User' && savedOrder?.phone,'Preference, username and reserve phone stored');
+        await page.goto(origin+'/admin/order.php?id='+savedOrder.id,{waitUntil:'domcontentloaded'});
+        check((await page.locator('body').innerText()).includes('@Synthetic_User'),'Admin detail shows username');
+        await page.goto(origin+'/admin/orders.php',{waitUntil:'domcontentloaded'});
+        check((await page.locator('body').innerText()).includes('@Synthetic_User'),'Admin list shows username');
+        await page.close();
+        assert.deepEqual(errors, [], 'No JavaScript errors');
+        console.log('PASS: '+checks+' browser checks; mobile Telegram, desktop regression, isolated HTTP POST and admin. No screenshots/traces saved.');
+    } finally { await browser.close(); }
+})().catch(error=>{console.error(error);process.exitCode=1;});

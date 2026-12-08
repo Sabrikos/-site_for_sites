@@ -84,6 +84,9 @@ CREATE TABLE orders (
 
     phone VARCHAR(30) NOT NULL,
 
+    contact_method VARCHAR(16) NULL DEFAULT 'phone',
+    telegram_username VARCHAR(32) NULL DEFAULT NULL,
+
     project_comment TEXT NULL,
 
     total INT UNSIGNED NULL DEFAULT NULL,

@@ -155,7 +155,7 @@ final class DestructionAudit
             // Recheck each candidate through its exact primary key with a current
             // locking read before changing it. No client field contents are read.
             $flags = $table === 'orders'
-                ? ", CASE WHEN customer_name <> '' OR phone <> '' THEN 1 ELSE 0 END AS has_contacts, CASE WHEN project_comment IS NOT NULL AND project_comment <> '' THEN 1 ELSE 0 END AS has_comment"
+                ? ", CASE WHEN customer_name <> '' OR phone <> '' OR COALESCE(telegram_username, '') <> '' THEN 1 ELSE 0 END AS has_contacts, CASE WHEN project_comment IS NOT NULL AND project_comment <> '' THEN 1 ELSE 0 END AS has_comment"
                 : '';
             $query = $this->pdo->query("SELECT id FROM $table WHERE $where ORDER BY id LIMIT $limit");
             $records = $query->fetchAll(PDO::FETCH_ASSOC);
@@ -172,10 +172,10 @@ final class DestructionAudit
                 $categories = [];
                 $method = 'delete';
                 if ($operation === 'order_contacts') {
-                    $statement = $this->pdo->prepare("UPDATE orders SET customer_name = 'Удалено по истечении срока хранения', phone = '', project_comment = NULL, personal_data_erased_at = $now WHERE id = ? AND personal_data_erased_at IS NULL");
+                    $statement = $this->pdo->prepare("UPDATE orders SET customer_name = 'Удалено по истечении срока хранения', phone = '', project_comment = NULL, contact_method = NULL, telegram_username = NULL, personal_data_erased_at = $now WHERE id = ? AND personal_data_erased_at IS NULL");
                     if ((int)$record['has_contacts']) $categories[] = 'request_contacts';
                     if ((int)$record['has_comment']) $categories[] = 'request_description';
-                    $postcondition = "SELECT COUNT(*) FROM orders WHERE id = ? AND phone = '' AND customer_name = 'Удалено по истечении срока хранения' AND project_comment IS NULL AND personal_data_erased_at IS NOT NULL";
+                    $postcondition = "SELECT COUNT(*) FROM orders WHERE id = ? AND phone = '' AND customer_name = 'Удалено по истечении срока хранения' AND project_comment IS NULL AND contact_method IS NULL AND telegram_username IS NULL AND personal_data_erased_at IS NOT NULL";
                     $expected = 1;
                     $method = 'clear_fields';
                 } elseif ($operation === 'archive_comments') {
@@ -237,12 +237,12 @@ final class DestructionAudit
             // Actual run clears full expired orders before considering archive comments.
             if ($operation === 'archive_comments') $where .= ' AND NOT ('.$definitions['order_contacts'][2].')';
             $eventSum = match ($operation) {
-                'order_contacts'=>"(CASE WHEN customer_name <> '' OR phone <> '' THEN 1 ELSE 0 END + CASE WHEN project_comment IS NOT NULL AND project_comment <> '' THEN 1 ELSE 0 END)",
+                'order_contacts'=>"(CASE WHEN customer_name <> '' OR phone <> '' OR COALESCE(telegram_username, '') <> '' THEN 1 ELSE 0 END + CASE WHEN project_comment IS NOT NULL AND project_comment <> '' THEN 1 ELSE 0 END)",
                 'archive_comments'=>"CASE WHEN project_comment <> '' THEN 1 ELSE 0 END",
                 default=>'1',
             };
             $totals = $this->pdo->query($prefix."SELECT COUNT(*) AS candidates, COALESCE(SUM($eventSum),0) AS events FROM $from WHERE $where")->fetch(PDO::FETCH_ASSOC);
-            $flags = $table === 'orders' ? ", CASE WHEN customer_name <> '' OR phone <> '' THEN 1 ELSE 0 END AS has_contacts, CASE WHEN project_comment IS NOT NULL AND project_comment <> '' THEN 1 ELSE 0 END AS has_comment" : '';
+            $flags = $table === 'orders' ? ", CASE WHEN customer_name <> '' OR phone <> '' OR COALESCE(telegram_username, '') <> '' THEN 1 ELSE 0 END AS has_contacts, CASE WHEN project_comment IS NOT NULL AND project_comment <> '' THEN 1 ELSE 0 END AS has_comment" : '';
             $records = $this->pdo->query($prefix."SELECT id$flags FROM $from WHERE $where ORDER BY id LIMIT $sampleLimit")->fetchAll(PDO::FETCH_ASSOC);
             $samples = [];
             foreach ($records as $record) {

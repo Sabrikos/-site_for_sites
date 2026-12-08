@@ -10,6 +10,7 @@ final class OrderService
 {
     public const MAX_ITEMS = 12;
     public const LEAD_TOPICS = ['automation' => 'Автоматизация бизнеса'];
+    public const CONTACT_METHODS = ['phone' => 'По телефону', 'max' => 'MAX', 'telegram' => 'Telegram'];
 
     public function __construct(private PDO $pdo) {}
 
@@ -35,7 +36,21 @@ final class OrderService
             $errors[] = 'Комментарий не должен быть длиннее 1000 символов.';
         }
 
-        return [$errors, compact('name', 'phone', 'comment')];
+        $contactMethod = $input['contact_method'] ?? 'phone';
+        $telegramUsername = null;
+        if (!is_string($contactMethod) || !isset(self::CONTACT_METHODS[$contactMethod])) {
+            $errors[] = 'Выберите способ связи из списка.';
+            $contactMethod = 'phone';
+        } elseif ($contactMethod === 'telegram') {
+            $username = $input['telegram_username'] ?? '';
+            if (!is_string($username) || !preg_match('/^@?([A-Za-z][A-Za-z0-9_]{4,31})$/D', trim($username), $match)) {
+                $errors[] = 'Укажите имя пользователя Telegram: от 5 до 32 латинских букв, цифр или знаков подчёркивания, начиная с буквы.';
+            } else {
+                $telegramUsername = $match[1];
+            }
+        }
+
+        return [$errors, compact('name', 'phone', 'comment', 'contactMethod', 'telegramUsername')];
     }
 
     public static function validRequestToken(?string $token): bool
@@ -126,11 +141,12 @@ final class OrderService
             }
 
             $order = $this->pdo->prepare('INSERT INTO orders
-                (customer_name, phone, project_comment, total, status, source, request_token, personal_data_expires_at, last_contact_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
+                (customer_name, phone, project_comment, total, status, source, request_token, personal_data_expires_at, last_contact_at, contact_method, telegram_username)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
             $order->execute([$customer['name'], $customer['phone'],
                 $customer['comment'] !== '' ? $customer['comment'] : null, $total, 'new', $source, $requestToken,
-                RetentionPolicy::addMonths($receivedAt, RetentionPolicy::LEAD_MONTHS), $receivedAt]);
+                RetentionPolicy::addMonths($receivedAt, RetentionPolicy::LEAD_MONTHS), $receivedAt,
+                $customer['contactMethod'] ?? 'phone', $customer['telegramUsername'] ?? null]);
             $orderId = (int) $this->pdo->lastInsertId();
             $item = $this->pdo->prepare('INSERT INTO order_items
                 (order_id, tariff_id, service_name, tariff_name, price) VALUES (?, ?, ?, ?, ?)');

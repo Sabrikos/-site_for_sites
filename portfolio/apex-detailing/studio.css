@@ -84,7 +84,9 @@
   font:14px/1.4 Arial,Helvetica,sans-serif;
   transition:background .2s,color .2s,border-color .2s;
 }
+@media (hover: hover), (pointer: fine), (min-width: 1101px) {
 .hero-comparison__states button:hover { border-color:#c4d5dd; }
+}
 .hero-comparison__states button[aria-pressed="true"] { background:#c4d5dd; border-color:#c4d5dd; color:#121a20; }
 .hero-comparison__states button:focus-visible { outline:2px solid #eaece9; outline-offset:3px; }
 .hero-comparison p { margin:12px 0 8px; font:14px/1.5 Arial,Helvetica,sans-serif; color:#c5cdd1; }
@@ -194,7 +196,9 @@
   font-size:14px;
   border-bottom:1px solid #798994;
 }
+@media (hover: hover), (pointer: fine), (min-width: 1101px) {
 .detail-open:hover { color:var(--ice); }
+}
 .pricing .section-title { font-size:clamp(37px,4vw,64px); }
 .portfolio-title .section-title { font-size:clamp(35px,4.5vw,70px); }
 .project { text-align:left; background:none; padding:0; display:block; width:100%; }
@@ -301,7 +305,9 @@
 .vehicle-presets { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin-top:15px; }
 .vehicle-presets>span { font-size:12px; color:#525e59; margin-right:2px; }
 .vehicle-presets>button { min-height:34px; padding:7px 11px; border:1px solid #a1aaa1; background:transparent; color:#253039; font-size:12px; transition:background .2s; }
+@media (hover: hover), (pointer: fine), (min-width: 1101px) {
 .vehicle-presets>button:hover { background:#bcbfb6; }
+}
 .vehicle-presets>button[aria-pressed=true] { background:#324047; color:#f2eee5; border-color:#324047; }
 .vehicle-info { margin-top:15px; min-height:34px; font-size:12px; line-height:1.7; color:#4c5954; }
 .vehicle-reset { display:block; padding:2px 0; min-height:34px; font-size:12px; border-bottom:1px solid #8a968d; background:none; color:#35453c; }
@@ -313,7 +319,9 @@
 .calculator-panel .car-types input:checked+span { border-color:#35464b; background:#35464b; color:#f1eee7; }
 .calculator-panel .calc-services { margin-bottom:28px; }
 .calculator-panel .calc-services label { min-height:60px; border-color:#364149; font-size:12px; gap:11px; color:#c5cdd1; cursor:pointer; }
+@media (hover: hover), (pointer: fine), (min-width: 1101px) {
 .calculator-panel .calc-services label:hover { color:#eaece9; background:#c4d5dd08; }
+}
 .calculator-panel .calc-services label small { color:#b9c9d2; font-size:12px; white-space:nowrap; }
 .calculator-panel .calc-services input { border-color:#8799a5; background:transparent; }
 .calculator-panel .calc-services input:checked { background:#c4d5dd; border-color:#c4d5dd; }
@@ -323,7 +331,9 @@
 .calculator-panel .calc-summary output { color:#eaece9; font-size:43px; white-space:nowrap; }
 .calculator-panel .calc-summary p { color:#c5cdd1; line-height:1.7; overflow-wrap:anywhere; }
 .calculator-panel .calc-summary>.button { background:#253840; border-color:#253840; color:#f4f0e6; margin-top:14px; }
+@media (hover: hover), (pointer: fine), (min-width: 1101px) {
 .calculator-panel .calc-summary>.button:hover { background:#3c5057; border-color:#3c5057; }
+}
 .calculator-panel .calc-summary>small { color:#a5b3be; font-size:12px; line-height:1.7; }
 .calculator-panel :is(select,input,button,a):focus-visible,.calculator-panel .car-types input:focus-visible+span { outline:2px solid #b9d2df; outline-offset:3px; }
 .calculator-panel noscript { display:block; margin-top:22px; font-size:12px; line-height:1.7; }

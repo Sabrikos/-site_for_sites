@@ -153,23 +153,31 @@ section {
   display:inline-block;
   transition:transform .4s var(--ease)
 }
-.button:hover span,.text-link:hover span,.header-book:hover span {
+@media (hover: hover), (pointer: fine), (min-width: 1101px) {
+.button:hover span,
+.text-link:hover span,
+.header-book:hover span {
   transform:translate(3px,-3px)
+}
 }
 .button-light {
   background:var(--text);
   color:#101419
 }
+@media (hover: hover), (pointer: fine), (min-width: 1101px) {
 .button-light:hover {
   background:var(--ice)
+}
 }
 .button-outline {
   background:transparent;
   border:1px solid #454b53
 }
+@media (hover: hover), (pointer: fine), (min-width: 1101px) {
 .button-outline:hover {
   border-color:var(--ice);
   color:var(--ice)
+}
 }
 .text-link {
   display:inline-flex;
@@ -254,8 +262,10 @@ section {
   background:var(--ice);
   transition:width .3s
 }
+@media (hover: hover), (pointer: fine), (min-width: 1101px) {
 .nav a:hover:after {
   width:100%
+}
 }
 .header-book {
   font-size:12px;
@@ -610,8 +620,13 @@ section {
   gap:22px;
   transition:color .3s
 }
-.service-row:hover,.service-row.active {
+.service-row.active {
   color:var(--ice)
+}
+@media (hover: hover), (pointer: fine), (min-width: 1101px) {
+.service-row:hover {
+  color:var(--ice)
+}
 }
 .service-number {
   font:12px Arial,Helvetica,sans-serif;
@@ -727,8 +742,10 @@ section {
   line-height:1;
   margin-top:5px
 }
+@media (hover: hover), (pointer: fine), (min-width: 1101px) {
 .cleaning-stage:hover .cleaning-cursor {
   opacity:1
+}
 }
 .cleaning-stage.is-cleaning .cleaning-cursor {
   border-color:var(--ice);
@@ -913,8 +930,10 @@ section {
   object-fit:cover;
   transition:transform 1.4s var(--ease)
 }
+@media (hover: hover), (pointer: fine), (min-width: 1101px) {
 .detail-photo:hover img {
   transform:scale(1.045)
+}
 }
 .detail-photo figcaption {
   position:absolute;
@@ -1180,8 +1199,10 @@ section {
   object-fit:cover;
   transition:transform 1.2s var(--ease)
 }
+@media (hover: hover), (pointer: fine), (min-width: 1101px) {
 .project:hover img {
   transform:scale(1.045)
+}
 }
 .project-info {
   display:grid;
@@ -1224,9 +1245,15 @@ section {
   transform:translateY(10px);
   transition:transform .5s var(--ease),opacity .5s
 }
-.project:hover .view-badge,.project:focus-visible .view-badge {
+.project:focus-visible .view-badge {
   opacity:1;
   transform:none
+}
+@media (hover: hover), (pointer: fine), (min-width: 1101px) {
+.project:hover .view-badge {
+  opacity:1;
+  transform:none
+}
 }
 .booking {
   display:grid;
@@ -2342,4 +2369,11 @@ body.js-ready .reveal.is-visible {
     display:flex;
     animation:fade-in .25s var(--ease)
   }
+}
+
+/* Native tap overlays and hover emulation are avoided only on phone/tablet touch input. */
+@media (max-width: 1100px) and (hover: none) and (pointer: coarse) {
+    :where(a[href], button, input, select, textarea, summary, label[for], label:has(input), [role=button], [role=tab], [role=option], [tabindex]) { -webkit-tap-highlight-color: transparent; }
+    /* Opacity follows the existing painted shape, without another overlay or a new transform. */
+    :where(a[href], button, summary, [role=button], [role=tab], [role=option]):not(:disabled):not([aria-disabled=true]):active { opacity: .82; }
 }

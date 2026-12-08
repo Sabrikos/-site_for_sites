@@ -58,6 +58,8 @@
     main.checkout-page--application .form-consent > span { min-width: 0; }
     main.checkout-page--application .contact-submit { position: relative; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 44px; border-radius: 10px; box-shadow: none; font-size: 15px; line-height: 1.4; }
     main.checkout-page--application .contact-submit::after { content: '\2197'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid #c5b5e666; border-radius: 50%; font-size: 15px; font-weight: 400; line-height: 1; }
-    main.checkout-page--application .contact-submit:hover { transform: none; box-shadow: none; }
+    @media (hover: hover), (pointer: fine), (min-width: 1101px) {
+main.checkout-page--application .contact-submit:hover { transform: none; box-shadow: none; }
+}
     main.checkout-page--application .checkout-free-note { margin-top: 12px; font-size: 12px; }
 }

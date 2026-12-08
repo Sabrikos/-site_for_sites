@@ -46,6 +46,7 @@ final class PersonalDataService
             $order = $pdo->prepare(
                 "UPDATE orders
                  SET customer_name = 'Удалено по требованию субъекта', phone = '', project_comment = NULL,
+                     contact_method = NULL, telegram_username = NULL,
                      personal_data_erased_at = COALESCE(personal_data_erased_at, UTC_TIMESTAMP())
                  WHERE id = ? AND personal_data_erased_at IS NULL"
             );

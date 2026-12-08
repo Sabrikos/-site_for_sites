@@ -22,13 +22,17 @@ body.home-page main #services .service-card__icon svg {
 
 /* Business automation CTA follows the main hero button. */
 body.home-page .work-solutions__cta a { transition:background .2s,box-shadow .2s,transform .2s; }
+@media (hover: hover), (pointer: fine), (min-width: 1101px) {
 body.home-page .work-solutions__cta a:hover {
     box-shadow:0 0 30px #7b82ff73; transform:translateY(-1px);
+}
 }
 @media (max-width:600px) {
     body.home-page .work-solutions__cta a { border-radius:12px; }
 }
 @media (prefers-reduced-motion:reduce) {
     body.home-page .work-solutions__cta a { transition:none; }
-    body.home-page .work-solutions__cta a:hover { transform:none; }
+    @media (hover: hover), (pointer: fine), (min-width: 1101px) {
+body.home-page .work-solutions__cta a:hover { transform:none; }
+}
 }
