@@ -639,20 +639,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <section class="projects-section planet-panel" id="projects" aria-labelledby="projects-title">
           <div class="section-heading"><h2 id="projects-title">Наши <span>проекты</span></h2></div>
           <div class="projects-grid portfolio-grid">
-            <article class="project-card portfolio-card"><a class="portfolio-image" href="portfolio/apex-detailing/index.html" aria-label="Открыть демосайт APEX DETAILING"><img src="portfolio/apex-detailing/assets/images/hero-kia-clean.webp" alt="Автомобиль на тёмном фоне — первый экран APEX DETAILING" loading="lazy"></a><div class="project-content"><span class="project-type">ДЕТЕЙЛИНГ · ДЕМО</span><h3>APEX DETAILING</h3><p>Сайт детейлинг-студии с подбором автомобиля, калькулятором услуг и демоформой записи.</p><div class="project-tags"><span>Интерактив</span><span>Адаптивный дизайн</span></div><a class="portfolio-link" href="portfolio/apex-detailing/index.html">Открыть <span aria-hidden="true">↗</span></a></div></article>
-            <article class="project-card portfolio-card"><a class="portfolio-image" href="portfolio/ramen-404/index.html" aria-label="Открыть демосайт раменной"><img src="portfolio/ramen-404/assets/images/street.webp" alt="Вход в раменную на вечерней улице" loading="lazy"></a><div class="project-content"><span class="project-type">РАМЕННАЯ · ДЕМО</span><h3>Раменная</h3><p>Сайт раменной с интерактивным меню, конструктором рамена, галереей и картой.</p><div class="project-tags"><span>Интерактив</span><span>Анимация</span></div><a class="portfolio-link" href="portfolio/ramen-404/index.html">Открыть <span aria-hidden="true">↗</span></a></div></article>
-            <article class="project-card portfolio-card">
-              <a class="portfolio-image" href="portfolio/tiho/index.html" aria-label="Открыть демосайт ТИХО">
+            <a class="project-card portfolio-card" href="portfolio/apex-detailing/index.html" aria-label="Открыть демосайт APEX DETAILING"><div class="portfolio-image"><img src="portfolio/apex-detailing/assets/images/hero-kia-clean.webp" alt="Автомобиль на тёмном фоне — первый экран APEX DETAILING" loading="lazy"></div><div class="project-content"><span class="project-type">ДЕТЕЙЛИНГ · ДЕМО</span><h3>APEX DETAILING</h3><p>Сайт детейлинг-студии с подбором автомобиля, калькулятором услуг и демоформой записи.</p><div class="project-tags"><span>Интерактив</span><span>Адаптивный дизайн</span></div><span class="portfolio-link">Открыть <span aria-hidden="true">↗</span></span></div></a>
+            <a class="project-card portfolio-card" href="portfolio/ramen-404/index.html" aria-label="Открыть демосайт раменной"><div class="portfolio-image"><img src="portfolio/ramen-404/assets/images/street.webp" alt="Вход в раменную на вечерней улице" loading="lazy"></div><div class="project-content"><span class="project-type">РАМЕННАЯ · ДЕМО</span><h3>Раменная</h3><p>Сайт раменной с интерактивным меню, конструктором рамена, галереей и картой.</p><div class="project-tags"><span>Интерактив</span><span>Анимация</span></div><span class="portfolio-link">Открыть <span aria-hidden="true">↗</span></span></div></a>
+            <a class="project-card portfolio-card" href="portfolio/tiho/index.html" aria-label="Открыть демосайт ТИХО">
+              <div class="portfolio-image">
                 <img src="portfolio/tiho/assets/stars.webp" alt="Вязаные подушки-звёзды в тёплом домашнем интерьере — изделия ТИХО" loading="lazy">
-              </a>
+              </div>
               <div class="project-content">
                 <span class="project-type">МАСТЕРСКАЯ · ДЕМО</span>
                 <h3>ТИХО</h3>
                 <p>Сайт мастерской вязаных изделий с каталогом, фильтрами, избранным и подбором оттенков.</p>
                 <div class="project-tags"><span>Интерактивный каталог</span><span>Адаптивный дизайн</span></div>
-                <a class="portfolio-link" href="portfolio/tiho/index.html">Открыть <span aria-hidden="true">↗</span></a>
+                <span class="portfolio-link">Открыть <span aria-hidden="true">↗</span></span>
               </div>
-            </article>
+            </a>
           </div>
         </section>
         <script src="<?= vegaAssetUrl('projects-carousel.js') ?>"></script>
